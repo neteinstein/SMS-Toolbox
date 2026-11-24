@@ -14,6 +14,7 @@
 
     <string name="sms_permission_denied_title">Não é possível continuar sem permissão de SMS</string>
     <string name="sms_permission_denied_message">O SMS Toolbox não pode fazer isto sem permissão de SMS. Conceda a permissão para continuar.</string>
+    <string name="sms_permission_blocked_message">O Android não mostrou o pedido de permissão, por isso o SMS Toolbox ainda não pode receber nem enviar SMS. Nas definições da app, abra Autorizações → SMS e escolha Permitir.\n\nSe SMS estiver desativado, toque primeiro no menu de três pontos (canto superior direito) e selecione \"Permitir definições restritas\".</string>
 
     <string name="contacts_permission_rationale_title">Permissão de contactos necessária</string>
     <string name="contacts_permission_rationale_message">O SMS Toolbox precisa de aceder aos seus contactos para poder escolher um remetente ou destinatário diretamente da sua lista de contactos em vez de digitar um número.</string>

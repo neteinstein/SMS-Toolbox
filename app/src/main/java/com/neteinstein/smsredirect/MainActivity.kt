@@ -235,6 +235,9 @@ class MainActivity : ComponentActivity() {
                 var showDefaultSmsRationale by remember { mutableStateOf(false) }
                 var showDefaultSmsDeclined by remember { mutableStateOf(false) }
                 var showSmsDenied by remember { mutableStateOf(false) }
+                // Android refused without asking: denied twice before, or blocked as a restricted
+                // setting (sideloaded APK). Only the app's settings page can grant it now.
+                var showSmsBlocked by remember { mutableStateOf(false) }
                 val showSideloadDialog = remember { mutableStateOf(shouldShowSideloadWarning()) }
 
                 val lifecycleOwnerTop = LocalLifecycleOwner.current
@@ -293,7 +296,9 @@ class MainActivity : ComponentActivity() {
                             runPendingSmsAction()
                         } else {
                             pendingSmsAction = null
-                            showSmsDenied = true
+                            val askedAgainLater =
+                                toolSmsPermissions.filterNot(::isGranted).any(::shouldShowRequestPermissionRationale)
+                            if (askedAgainLater) showSmsDenied = true else showSmsBlocked = true
                         }
                     }
                 // Contacts and notifications ride along, as they do after the role is granted:
@@ -478,6 +483,25 @@ class MainActivity : ComponentActivity() {
                                     requireSmsAccess { }
                                 }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
                             }
+                        },
+                    )
+                }
+
+                if (showSmsBlocked) {
+                    AlertDialog(
+                        onDismissRequest = { showSmsBlocked = false },
+                        title = { Text(stringResource(R.string.sms_permission_denied_title)) },
+                        text = { Text(stringResource(R.string.sms_permission_blocked_message)) },
+                        dismissButton = {
+                            TextButton(onClick = { showSmsBlocked = false }) {
+                                Text(stringResource(R.string.default_sms_rationale_not_now))
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showSmsBlocked = false
+                                openAppSettings()
+                            }) { Text(stringResource(R.string.unused_app_info_open_settings)) }
                         },
                     )
                 }

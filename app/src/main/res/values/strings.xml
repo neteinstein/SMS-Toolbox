@@ -438,4 +438,10 @@
     <string name="sms_access_banner_automate">Your automations won\'t run until SMS Toolbox can receive and send SMS.</string>
     <string name="sms_access_banner_schedule">Scheduled messages won\'t be sent until SMS Toolbox can send SMS.</string>
     <string name="sms_access_banner_action">Allow</string>
+    <string name="sms_tools_paused_channel_name">Automations and schedules stopped</string>
+    <string name="sms_tools_paused_channel_description">Tells you when automations or scheduled messages can no longer run because SMS access was lost</string>
+    <string name="sms_tools_paused_title">Automations and schedules stopped</string>
+    <string name="sms_tools_paused_notification_text">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access. Tap to keep your automations and scheduled messages running.</string>
+    <string name="sms_tools_paused_message">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access and your automations and scheduled messages stopped. You can keep your current messaging app and give SMS Toolbox only the SMS permissions they need, or make it your default SMS app again.</string>
+    <string name="sms_tools_paused_set_default">Set as default</string>
 </resources>

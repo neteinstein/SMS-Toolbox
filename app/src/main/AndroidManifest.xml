@@ -88,6 +88,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Told when the default SMS app changes. When SMS Toolbox loses the role, Android takes
+             back the SMS permissions the role granted; if automations or schedules are still set
+             up, the user is warned so they keep running (see SmsToolsAccess.kt). -->
+        <receiver
+            android:name=".DefaultSmsAppChangedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.action.DEFAULT_SMS_PACKAGE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The default SMS app components (see DefaultSmsAppComponents.kt). Android only offers
              the SMS role to an app declaring all four; SMS Toolbox uses each of them for real:
              receiving SMS and MMS, composing from other apps, and quick replies. -->

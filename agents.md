@@ -192,7 +192,9 @@ Both must pass before merging. Always run these locally before pushing.
   `app/src/github/AndroidManifest.xml`, the play manifest removes it as a guard, and
   `release.yml` fails if the Play bundle's merged manifest has it. Gate features through
   `AppContainer.features` (`AppFeatures`), never by checking `BuildConfig.FLAVOR`; put
-  update/install code in `app/src/github/` only.
+  update/install code in `app/src/github/` only. The one exception is manual:
+  `publish-play-store.yml` with `build: github` uploads the sideload build to the **internal**
+  track for internal testers, and refuses any other track. Never promote that release.
 - **Never hardcode Play's `changesNotSentForReview`.** Play requires or refuses it depending on
   the app's publishing state, which changes in Play Console. `.github/scripts/play_publish.py`
   (used by `release.yml` and `publish-play-store.yml`) tries one setting and retries the commit

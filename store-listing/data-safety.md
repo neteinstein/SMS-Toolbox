@@ -8,10 +8,11 @@ yourself; wording and categories change over time.
 **This form covers the Play build only.** The app ships in two flavors from one
 codebase (see `app/build.gradle.kts`): the **play** flavor uploaded to Google Play
 is the SMS/MMS messaging app (declared as the **Default SMS handler**) with
-Automate (formerly Redirect), Schedule, Backup and Restore, and no self-update; the **github** flavor
-is an APK attached to GitHub releases that additionally checks GitHub for updates.
-Only the Play build is distributed through Play, so only its behaviour is declared
-here. The GitHub build's update check is covered by [`PrivacyPolicy.md`](../PrivacyPolicy.md).
+Automate (formerly Redirect), Schedule, Backup and Restore; the **github** flavor
+is an APK attached to GitHub releases that differs only in letting Automate, Schedule
+and Backup ask for SMS permissions without offering the default SMS role first.
+Neither self-updates, and both send the same data off the device. The github build is
+only ever uploaded to Play's internal track, for testers; the public listing is the Play build.
 
 The key rule Google uses: **"collected" means transmitted off the device**
 to the developer or a third party. Data the app only reads/writes locally

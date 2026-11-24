@@ -11,22 +11,26 @@ class AppFeaturesTest {
         val expected =
             listOf(LandingScreen.MESSAGES, LandingScreen.REDIRECT, LandingScreen.SCHEDULE, LandingScreen.BACKUP, LandingScreen.RESTORE)
 
-        assertEquals(expected, AppFeatures.ALL.availableLandingScreens)
+        assertEquals(expected, AppFeatures.GITHUB.availableLandingScreens)
         assertEquals(expected, AppFeatures.PLAY.availableLandingScreens)
         assertEquals(LandingScreen.MESSAGES, LandingScreen.entries.first())
     }
 
     @Test
-    fun `the two builds differ only in the self-update and SMS access without the role`() {
+    fun `neither build self-updates`() {
         assertFalse(AppFeatures.PLAY.selfUpdate)
-        assertTrue(AppFeatures.ALL.selfUpdate)
-        assertEquals(AppFeatures.ALL, AppFeatures.PLAY.copy(selfUpdate = true, smsPermissionsWithoutRole = true))
+        assertFalse(AppFeatures.GITHUB.selfUpdate)
+    }
+
+    @Test
+    fun `the two builds differ only in SMS access without the role`() {
+        assertEquals(AppFeatures.GITHUB, AppFeatures.PLAY.copy(smsPermissionsWithoutRole = true))
     }
 
     @Test
     fun `the Play build never asks for SMS permissions without offering the role`() {
         assertFalse(AppFeatures.PLAY.smsPermissionsWithoutRole)
-        assertTrue(AppFeatures.ALL.smsPermissionsWithoutRole)
+        assertTrue(AppFeatures.GITHUB.smsPermissionsWithoutRole)
     }
 
     @Test

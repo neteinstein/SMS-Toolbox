@@ -4,7 +4,7 @@
 
 SMS Toolbox is a native Android app (Kotlin): a full SMS/MMS messaging app, used as the device's default SMS app (the primary feature, first tab and landing screen), with four tools on top, in tab order: automation rules on incoming SMS (Automate, formerly Redirect: forward the message, or run a phone action such as ring at max volume, vibrate or change the sound mode), sending scheduled messages (Schedule), backing up received and sent SMS to the user's own Gmail account over IMAP (Backup), and restoring them to a phone (Restore). See `Architecture.md` for the full system design.
 
-It ships as two product flavors of the `distribution` dimension: **`play`** (Google Play — every feature, no self-update) and **`github`** (APK on GitHub releases — every feature, plus a daily in-app update check against GitHub releases, and Automate/Schedule/Backup ask for SMS permissions without offering the default SMS role first). Both share the `applicationId`, signing key and `versionCode` so either can install over the other. See `Architecture.md` → "Two distributions".
+It ships as two product flavors of the `distribution` dimension: **`play`** (Google Play — every feature) and **`github`** (APK on GitHub releases — every feature, and Automate/Schedule/Backup ask for SMS permissions without offering the default SMS role first). Neither self-updates. Both share the `applicationId`, signing key and `versionCode` so either can install over the other. See `Architecture.md` → "Two distributions".
 
 The app is named "SMS Toolbox" but the `applicationId` and Kotlin package remain `com.neteinstein.smsredirect`, and the deep link remains `smsredirect://app` — changing them would create a new Play listing and cut existing users off from updates.
 
@@ -88,7 +88,7 @@ Do **not** introduce Hilt, Dagger, or Koin unless explicitly requested.
 
 - Unit tests live in `app/src/test/`.
 - Use **Fake** implementations (not mocks) for repository interfaces. Existing fakes are in the test root package: `FakeRuleRepository`, `FakeSettingsRepository`, `FakeContactNameResolver`, `FakeForwardHistoryRepository`, `FakeScheduledSmsRepository`, `FakeScheduledSmsHistoryRepository`, `FakeScheduledSmsScheduler`, `FakeMailTransport`, `FakeSmsMessageSource`, `FakeSmsBackupStateRepository`, `FakeSmsBackupSettingsRepository`, `FakeSmsBackupScheduler`, `FakeSecretCipher`, `FakeSmsMessageWriter`, `FakeSmsRestoreScheduler`, `FakeDefaultSmsAppChecker`, `FakeAppReleaseSource`, `FakeAppUpdateRepository`, `FakeAppUpdateInstaller`, `FakeMessageStore`, `FakeMessageSender`, `FakeMmsDownloadRequester`, `FakeMessagingSettingsRepository`, `FakePhoneActionScheduler`, `FakeSoundModeAccessChecker`, `FakeTrustedSenderRepository`.
-- Tests for code that lives only in the `github` flavor source set (e.g. `GitHubReleaseParser`) go in `app/src/testGithub/`.
+- Tests for code that lives only in the `github` flavor source set go in `app/src/testGithub/`.
 - Keep Android and third-party types (`Context`, `SmsManager`, `javax.mail`, WorkManager) behind a domain interface so the logic in front of it is testable. `SmsForwarder` is untested precisely because this was not done.
 - Test use cases in isolation with their respective fakes.
 - Test ViewModels using `kotlinx-coroutines-test` (`runTest`, `UnconfinedTestDispatcher`) and Turbine for Flow assertions.
@@ -133,7 +133,7 @@ Both must pass before merging. Always run these locally before pushing.
 # Run unit tests
 ./gradlew test
 
-# Build debug APKs (GitHub build with self-update / Play build)
+# Build debug APKs (GitHub build / Play build)
 ./gradlew assembleGithubDebug
 ./gradlew assemblePlayDebug
 ```
@@ -188,11 +188,14 @@ Both must pass before merging. Always run these locally before pushing.
   yet tells the user it is not the default SMS app, in a loop: Play review rejected it for that.
   `READ_CELL_BROADCASTS` comes only with the role: never request it at runtime, and never add it
   to `smsPermissions` / `toolSmsPermissions`.
-- **The Play build must never self-update.** `REQUEST_INSTALL_PACKAGES` lives in
-  `app/src/github/AndroidManifest.xml`, the play manifest removes it as a guard, and
-  `release.yml` fails if the Play bundle's merged manifest has it. Gate features through
-  `AppContainer.features` (`AppFeatures`), never by checking `BuildConfig.FLAVOR`; put
-  update/install code in `app/src/github/` only.
+- **No build self-updates, and both can reach Play.** Play forbids an app it distributes from
+  updating itself. Both flavor manifests remove `REQUEST_INSTALL_PACKAGES` as a guard, and
+  `release.yml` / `publish-play-store.yml` fail if the uploaded bundle's merged manifest has it.
+  Gate features through `AppContainer.features` (`AppFeatures`), never by checking
+  `BuildConfig.FLAVOR`. `publish-play-store.yml` with `build: github` uploads the sideload build
+  to the **internal** track for testers and refuses any other track: it asks for SMS permissions
+  without the role, which the declared "Default SMS handler" use case does not allow on a
+  released track. Never promote that release.
 - **Never hardcode Play's `changesNotSentForReview`.** Play requires or refuses it depending on
   the app's publishing state, which changes in Play Console. `.github/scripts/play_publish.py`
   (used by `release.yml` and `publish-play-store.yml`) tries one setting and retries the commit

@@ -448,4 +448,5 @@
     <string name="sms_tools_paused_notification_text">O SMS Toolbox deixou de ser a sua app de SMS predefinida e o Android retirou-lhe o acesso a SMS. Toque para manter as automatizações e as mensagens agendadas a funcionar.</string>
     <string name="sms_tools_paused_message">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Pode manter a sua app de mensagens atual e dar ao SMS Toolbox apenas as permissões de SMS de que precisam, ou torná-la de novo a sua app de SMS predefinida.</string>
     <string name="sms_tools_paused_set_default">Definir como predefinida</string>
+    <string name="sms_tools_paused_message_role_first">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Torne-a de novo a sua app de SMS predefinida para as retomar. Se preferir manter a sua app de mensagens atual, pode depois dar ao SMS Toolbox apenas as permissões de SMS de que precisam.</string>
 </resources>

@@ -444,4 +444,5 @@
     <string name="sms_tools_paused_notification_text">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access. Tap to keep your automations and scheduled messages running.</string>
     <string name="sms_tools_paused_message">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access and your automations and scheduled messages stopped. You can keep your current messaging app and give SMS Toolbox only the SMS permissions they need, or make it your default SMS app again.</string>
     <string name="sms_tools_paused_set_default">Set as default</string>
+    <string name="sms_tools_paused_message_role_first">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access and your automations and scheduled messages stopped. Make it your default SMS app again to resume them. If you would rather keep your current messaging app, you can then give SMS Toolbox only the SMS permissions they need.</string>
 </resources>

@@ -15,8 +15,14 @@ import androidx.core.content.ContextCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.Operation
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.await
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 /*
@@ -51,18 +57,31 @@ class DefaultSmsAppChangedReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.ACTION_DEFAULT_SMS_PACKAGE_CHANGED) return
         val isDefault = intent.getBooleanExtra(Telephony.Sms.Intents.EXTRA_IS_DEFAULT_SMS_APP, false)
         Log.i(TAG, "Default SMS app changed — isDefault=$isDefault")
-        if (isDefault) {
-            WorkManager.getInstance(context).cancelUniqueWork(SmsToolsAccessCheckWorker.UNIQUE_WORK_NAME)
-            SmsToolsAccessNotifications.cancel(context)
-        } else {
-            // Checked a little later, from WorkManager: the permissions the role granted are
-            // revoked around this broadcast, and revoking them kills this process.
-            SmsToolsAccessCheckWorker.enqueue(context)
+        if (isDefault) SmsToolsAccessNotifications.cancel(context)
+        // WorkManager persists the request asynchronously; wait for it before letting Android
+        // reclaim the process, or the check (and the user's warning) could be lost.
+        val pending = goAsync()
+        receiverScope.launch {
+            try {
+                val workManager = WorkManager.getInstance(context)
+                if (isDefault) {
+                    workManager.cancelUniqueWork(SmsToolsAccessCheckWorker.UNIQUE_WORK_NAME).await()
+                } else {
+                    // Checked a little later, from WorkManager: the permissions the role granted
+                    // are revoked around this broadcast, and revoking them kills this process.
+                    SmsToolsAccessCheckWorker.enqueue(context).await()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not update the SMS access check: ${e.javaClass.simpleName}")
+            } finally {
+                pending.finish()
+            }
         }
     }
 
     private companion object {
         const val TAG = "DefaultSmsAppChanged"
+        val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }
 
@@ -99,12 +118,12 @@ class SmsToolsAccessCheckWorker(
         const val UNIQUE_WORK_NAME = "sms_tools_access_check"
         private const val DELAY_SECONDS = 10L
 
-        fun enqueue(context: Context) {
+        fun enqueue(context: Context): Operation {
             val request =
                 OneTimeWorkRequestBuilder<SmsToolsAccessCheckWorker>()
                     .setInitialDelay(DELAY_SECONDS, TimeUnit.SECONDS)
                     .build()
-            WorkManager
+            return WorkManager
                 .getInstance(context)
                 .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
         }

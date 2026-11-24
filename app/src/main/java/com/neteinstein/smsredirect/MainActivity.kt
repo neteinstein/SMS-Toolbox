@@ -420,8 +420,9 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Opened from the notification posted when the role was lost while rules or
-                // schedules were set up. The user just picked another default SMS app, so both ways
-                // back are offered: SMS permissions on their own, or the role again.
+                // schedules were set up. SMS permissions are still only requested through the gate:
+                // the GitHub build can ask for them on their own (requireSmsAccess); the Play build
+                // offers the role first and only offers permissions-only once it is declined.
                 var showSmsToolsPaused by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     restoreSmsAccessFlow.collect { restore ->
@@ -434,24 +435,49 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (showSmsToolsPaused) {
+                    val offerRoleFirst = !features.smsPermissionsWithoutRole
+                    val requestRoleAgain = {
+                        showSmsToolsPaused = false
+                        pendingSmsAction = {}
+                        pendingAllowsPermissionsOnly = true
+                        launchDefaultSmsRoleRequest()
+                    }
                     AlertDialog(
                         onDismissRequest = { showSmsToolsPaused = false },
                         title = { Text(stringResource(R.string.sms_tools_paused_title)) },
-                        text = { Text(stringResource(R.string.sms_tools_paused_message)) },
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (offerRoleFirst) {
+                                        R.string.sms_tools_paused_message_role_first
+                                    } else {
+                                        R.string.sms_tools_paused_message
+                                    },
+                                ),
+                            )
+                        },
                         dismissButton = {
-                            TextButton(onClick = {
-                                showSmsToolsPaused = false
-                                pendingSmsAction = {}
-                                pendingAllowsPermissionsOnly = true
-                                launchDefaultSmsRoleRequest()
-                            }) { Text(stringResource(R.string.sms_tools_paused_set_default)) }
+                            if (offerRoleFirst) {
+                                TextButton(onClick = { showSmsToolsPaused = false }) {
+                                    Text(stringResource(R.string.default_sms_rationale_not_now))
+                                }
+                            } else {
+                                TextButton(onClick = requestRoleAgain) {
+                                    Text(stringResource(R.string.sms_tools_paused_set_default))
+                                }
+                            }
                         },
                         confirmButton = {
-                            TextButton(onClick = {
-                                showSmsToolsPaused = false
-                                pendingSmsAction = {}
-                                launchPermissionsOnlyRequest()
-                            }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
+                            if (offerRoleFirst) {
+                                TextButton(onClick = requestRoleAgain) {
+                                    Text(stringResource(R.string.sms_tools_paused_set_default))
+                                }
+                            } else {
+                                TextButton(onClick = {
+                                    showSmsToolsPaused = false
+                                    requireSmsAccess { }
+                                }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
+                            }
                         },
                     )
                 }

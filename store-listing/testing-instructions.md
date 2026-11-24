@@ -113,8 +113,9 @@ build before promoting to `alpha`/`beta`/`production`.
 ### Manual test script
 
 This is the **play** flavor: every tab (Messages, Automate, Schedule, Backup,
-Restore), no self-update. The **github** flavor adds only the update check
-(test it with `./gradlew installGithubDebug`, see "GitHub build" below).
+Restore), no self-update. The **github** flavor differs only in asking for SMS
+permissions without offering the role first (`./gradlew installGithubDebug`, see
+"GitHub build" below).
 
 **Default SMS app and Messages tab**
 - [ ] Fresh install: the first thing asked is to become the **default SMS app**
@@ -234,14 +235,8 @@ Restore), no self-update. The **github** flavor adds only the update check
 Not distributed through Play, but released from the same pipeline with the same
 versionCode and signing key. Before a release, on a device with the GitHub APK:
 
-**Updates**
-- [ ] Install an older release APK, open the app: an "SMS Toolbox X is
-      available" banner appears; Update opens Settings → Updates.
-- [ ] Download and install: the first time, Android asks to allow installs
-      from SMS Toolbox; after allowing, the download shows progress and the
-      system installer opens. After updating, the banner is gone.
-- [ ] Reopen the app within 24 hours: no second network check (watch
-      `adb logcat` or a proxy); "Check for updates" forces one.
+**No self-update**
+- [ ] Settings has no Updates section and no update banner appears.
 
 **Automate tab** (formerly Redirect)
 - [ ] Create two redirect rules that could both match the same incoming sender; the

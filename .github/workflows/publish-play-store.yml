@@ -1,12 +1,12 @@
 name: Publish to Play Store
 
 # Manual only. Every merge to main already uploads the Play bundle to the internal track from
-# release.yml; use this to upload the current main to another track.
+# release.yml; use this to upload the current main (or the branch it is run from) to another track.
 #
-# `build: github` uploads the sideload build (self-update, SMS permissions without the role) to
-# the internal track only, for internal testers. It must never be promoted or released: Play does
-# not allow an app it distributes to update itself, and the sideload build asks for
-# REQUEST_INSTALL_PACKAGES. Anything other than `internal` is refused for it below.
+# `build: github` uploads the sideload build to the internal track only, for internal testers.
+# It must never be promoted or released: it asks for SMS permissions without offering the default
+# SMS role first, which the listing's declared "Default SMS handler" use case does not allow.
+# Anything other than `internal` is refused for it below.
 on:
   workflow_dispatch:
     inputs:
@@ -55,13 +55,12 @@ jobs:
       - name: Only the internal track takes the sideload build
         if: inputs.build == 'github' && inputs.track != 'internal'
         run: |
-          echo "::error::The sideload (github) build self-updates and may only go to the internal track, not '${{ inputs.track }}'." >&2
+          echo "::error::The sideload (github) build may only go to the internal track, not '${{ inputs.track }}'." >&2
           exit 1
 
+      # Builds the branch the run was started from ("Use workflow from"), normally main.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: main
 
       - name: Set up JDK 17
         uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
@@ -85,6 +84,17 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           BUILD_NUMBER: ${{ inputs.build_number }}
         run: ./gradlew "bundle${VARIANT}Release" -PVERSION_CODE_BUILD="$BUILD_NUMBER"
+
+      - name: Verify the bundle cannot self-update
+        run: |
+          set -euo pipefail
+          # Play forbids an app it distributes from updating itself.
+          manifest=$(find app/build/intermediates -path "*${FLAVOR}Release*" -name AndroidManifest.xml -print -quit)
+          test -n "$manifest"
+          if grep -E 'android.permission.REQUEST_INSTALL_PACKAGES' "$manifest"; then
+            echo "::error::Bundle manifest ($manifest) declares REQUEST_INSTALL_PACKAGES" >&2
+            exit 1
+          fi
 
       - name: Decode Play Store service account key
         env:

@@ -12,11 +12,11 @@ your settings, and either one can update the other.
 | Restore SMS from Gmail | ✅ | ✅ |
 | Redirect (forwarding rules) | ✅ | ✅ |
 | Schedule messages | ✅ | ✅ |
-| Updates | Automatic, by Play | In-app: a banner tells you, Settings → Updates installs it |
+| Updates | Automatic, by Play | Install a newer APK from the releases page |
 
 Both versions have the same features; if you can use Google Play, it is simpler. To
 install the APK instead, follow the steps below. It takes about five minutes the first
-time; after that the app updates itself from GitHub.
+time. To update later, install a newer APK the same way.
 
 > The pictures below are illustrations of stock Android 14–16. The wording and menu
 > locations differ a little between phone makers (Samsung, Xiaomi, OnePlus…), but
@@ -88,15 +88,9 @@ Now open SMS Toolbox. It asks for each permission only when a feature needs it.
 
 ## 6. Updates
 
-Once a day, when you open it, SMS Toolbox checks this repository for a new release.
-When there is one, a banner appears at the top of the main screen. Tap **Update**,
-then **Download and install** in **Settings → Updates**. The first time, Android asks
-you to allow SMS Toolbox to install apps (like step 3); after that, confirm the
-install and you are done. Your settings and backups are kept.
-
-<img src="images/install-apk/08-in-app-update.png" alt="Settings, Updates section with Download and install, and the update banner" width="300">
-
-You can also tap **Check for updates** in Settings → Updates at any time.
+The GitHub version does not update itself. When a new release is out, download its
+APK from the [releases page](https://github.com/neteinstein/SMS-Redirect/releases) and
+install it as in step 4. Your settings and backups are kept.
 
 ---
 
@@ -114,8 +108,7 @@ include those features. Install the GitHub APK again and they come back.
 
 ### Privacy
 
-The update check is a single anonymous request to `api.github.com` (GitHub's public
-API) at most once a day. It sends no information about you or your messages. See the
+The app makes no update requests. See the
 [privacy policy](https://github.com/neteinstein/SMS-Redirect/blob/main/PrivacyPolicy.md).
 
 ### Regenerating the illustrations

@@ -2,14 +2,16 @@ package com.neteinstein.smsredirect.domain.model
 
 /**
  * Which features this build ships. The two distributions share one codebase, one
- * `applicationId` and one signing key, and differ only in the self-update and in how the tools
- * get SMS access:
+ * `applicationId` and one signing key, and differ only in how the tools get SMS access:
  *
- * - **play** (Google Play): every feature, no self-update (Play forbids it). SMS permissions come
- *   after the default SMS role is offered (Play's "Default SMS handler" policy).
- * - **github** (APK attached to each GitHub release): every feature, plus an in-app update check
- *   against GitHub releases, shown as the Updates section in Settings. Automate, Schedule and
- *   Backup ask for their SMS permissions directly, without offering the role first.
+ * - **play** (Google Play): every feature. SMS permissions come after the default SMS role is
+ *   offered (Play's "Default SMS handler" policy).
+ * - **github** (APK attached to each GitHub release, also uploadable to Play's internal track for
+ *   testers): every feature. Automate, Schedule and Backup ask for their SMS permissions directly,
+ *   without offering the role first.
+ *
+ * Neither build self-updates. [selfUpdate] and the update code in `main` remain for a build that
+ * might want it again; no flavor turns it on.
  *
  * Messages, Backup and Restore are in every build. The instance comes from the flavor's
  * `DistributionModule`; nothing else should read `BuildConfig.FLAVOR` to decide behaviour.
@@ -42,6 +44,7 @@ data class AppFeatures(
 
     companion object {
         val ALL = AppFeatures(forwarding = true, scheduling = true, selfUpdate = true, smsPermissionsWithoutRole = true)
-        val PLAY = ALL.copy(selfUpdate = false, smsPermissionsWithoutRole = false)
+        val GITHUB = ALL.copy(selfUpdate = false)
+        val PLAY = GITHUB.copy(smsPermissionsWithoutRole = false)
     }
 }

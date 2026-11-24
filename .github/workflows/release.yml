@@ -2,8 +2,8 @@ name: Build & Release
 
 # One pipeline, two distributions of the same app (same applicationId, same signing key,
 # same versionCode -- see app/build.gradle.kts):
-#   github flavor -> SMS-Toolbox_vX.Y.Z.apk on a GitHub release. Every feature, plus the
-#                    in-app update check that reads these releases.
+#   github flavor -> SMS-Toolbox_vX.Y.Z.apk on a GitHub release. Every feature; asks for SMS
+#                    permissions without offering the role first. No self-update.
 #   play flavor   -> app-play-release.aab uploaded to Google Play's internal track, and also
 #                    attached to the GitHub release as SMS-Toolbox_vX.Y.Z.aab for manual uploads.
 #                    The messaging app and every tool; no self-update.
@@ -152,8 +152,8 @@ jobs:
           cat >> release_notes.md <<'NOTES'
 
           ---
-          **Installing:** download `SMS-Toolbox_v*.apk` below. This GitHub build has every feature (Backup & Restore, Redirect, Schedule) and tells you in the app when a new version is out. First time installing an APK? Follow the [step-by-step guide](https://github.com/neteinstein/SMS-Redirect/blob/main/docs/install-apk.md).
-          The Google Play version has every feature except the in-app update check. Both are the same app signed with the same key, so you can switch between them without losing data.
+          **Installing:** download `SMS-Toolbox_v*.apk` below. This GitHub build has every feature (Backup & Restore, Redirect, Schedule). To update, install a newer APK from this page. First time installing an APK? Follow the [step-by-step guide](https://github.com/neteinstein/SMS-Redirect/blob/main/docs/install-apk.md).
+          The Google Play version has the same features. Both are the same app signed with the same key, so you can switch between them without losing data.
           NOTES
 
       - name: Create GitHub Release

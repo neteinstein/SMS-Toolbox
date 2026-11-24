@@ -124,8 +124,7 @@ class MainActivity : ComponentActivity() {
      * What Redirect, Schedule and Backup need. Requested on their own only after the user has
      * declined the default SMS role; Messages and Restore need the role itself.
      */
-    private val toolSmsPermissions =
-        arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS)
+    private val toolSmsPermissions = SMS_TOOL_PERMISSIONS
 
     /** Not SMS permissions; asked for right after the role is granted. */
     private val afterRolePermissions =
@@ -138,6 +137,9 @@ class MainActivity : ComponentActivity() {
     /** True when the app was opened from the monthly "open the app" reminder. */
     private val openedFromReminderFlow = MutableStateFlow(false)
 
+    /** True when the app was opened from the "automations and schedules stopped" notification. */
+    private val restoreSmsAccessFlow = MutableStateFlow(false)
+
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -146,6 +148,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             composeIntentFlow.value = ComposeRequest.from(intent)
             openedFromReminderFlow.value = intent.getBooleanExtra(KeepAliveNotifications.EXTRA_FROM_REMINDER, false)
+            restoreSmsAccessFlow.value = intent.getBooleanExtra(SmsToolsAccessNotifications.EXTRA_RESTORE_SMS_ACCESS, false)
         }
 
         setContent {
@@ -412,6 +415,69 @@ class MainActivity : ComponentActivity() {
                                 showDefaultSmsDeclined = false
                                 pendingSmsAction = null
                             }) { Text(stringResource(R.string.action_ok)) }
+                        },
+                    )
+                }
+
+                // Opened from the notification posted when the role was lost while rules or
+                // schedules were set up. SMS permissions are still only requested through the gate:
+                // the GitHub build can ask for them on their own (requireSmsAccess); the Play build
+                // offers the role first and only offers permissions-only once it is declined.
+                var showSmsToolsPaused by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    restoreSmsAccessFlow.collect { restore ->
+                        if (restore) {
+                            restoreSmsAccessFlow.value = false
+                            if (!hasToolSmsPermissions() && !defaultSmsAppChecker.isDefaultSmsApp()) {
+                                showSmsToolsPaused = true
+                            }
+                        }
+                    }
+                }
+                if (showSmsToolsPaused) {
+                    val offerRoleFirst = !features.smsPermissionsWithoutRole
+                    val requestRoleAgain = {
+                        showSmsToolsPaused = false
+                        pendingSmsAction = {}
+                        pendingAllowsPermissionsOnly = true
+                        launchDefaultSmsRoleRequest()
+                    }
+                    AlertDialog(
+                        onDismissRequest = { showSmsToolsPaused = false },
+                        title = { Text(stringResource(R.string.sms_tools_paused_title)) },
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (offerRoleFirst) {
+                                        R.string.sms_tools_paused_message_role_first
+                                    } else {
+                                        R.string.sms_tools_paused_message
+                                    },
+                                ),
+                            )
+                        },
+                        dismissButton = {
+                            if (offerRoleFirst) {
+                                TextButton(onClick = { showSmsToolsPaused = false }) {
+                                    Text(stringResource(R.string.default_sms_rationale_not_now))
+                                }
+                            } else {
+                                TextButton(onClick = requestRoleAgain) {
+                                    Text(stringResource(R.string.sms_tools_paused_set_default))
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            if (offerRoleFirst) {
+                                TextButton(onClick = requestRoleAgain) {
+                                    Text(stringResource(R.string.sms_tools_paused_set_default))
+                                }
+                            } else {
+                                TextButton(onClick = {
+                                    showSmsToolsPaused = false
+                                    requireSmsAccess { }
+                                }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
+                            }
                         },
                     )
                 }
@@ -1793,6 +1859,7 @@ class MainActivity : ComponentActivity() {
         newIntentFlow.value = intent
         composeIntentFlow.value = ComposeRequest.from(intent)
         openedFromReminderFlow.value = intent.getBooleanExtra(KeepAliveNotifications.EXTRA_FROM_REMINDER, false)
+        restoreSmsAccessFlow.value = intent.getBooleanExtra(SmsToolsAccessNotifications.EXTRA_RESTORE_SMS_ACCESS, false)
         // A launch delivered to an already-started activity does not go through onStart.
         restartKeepAliveCountdown()
     }

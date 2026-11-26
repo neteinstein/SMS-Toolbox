@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug builds: the Android SDK debug key of this development machine (~/.android/debug.keystore),
+         which also signs Perfsentient's debug build. Never ship it in a release build. -->
+    <string-array name="scam_signal_reader_certs" translatable="false">
+        <item>c0410202a1a371df5aa54cf9acb9d71ebdfc73dc026449aeee8c39ae689fbd93</item>
+    </string-array>
+</resources>

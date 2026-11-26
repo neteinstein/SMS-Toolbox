@@ -438,4 +438,15 @@
     <string name="sms_access_banner_automate">Your automations won\'t run until SMS Toolbox can receive and send SMS.</string>
     <string name="sms_access_banner_schedule">Scheduled messages won\'t be sent until SMS Toolbox can send SMS.</string>
     <string name="sms_access_banner_action">Allow</string>
+
+    <!-- Perfsentient partnership: shares only the time and kind of scam warnings, after the user opts in. -->
+    <string name="partner_permission_label">read scam-warning times and types</string>
+    <string name="partner_permission_description">Lets Perfsentient see when SMS Toolbox flagged a text as a possible scam and why. Never the message, the sender or its links.</string>
+    <string name="partner_connect_title">Share scam warnings with Perfsentient?</string>
+    <string name="partner_connect_message">Perfsentient, the phone-health app on this phone, will see when a text was flagged as a possible scam, why (for example a shortened link or a parcel fee) and whether it had a link. It never sees the message, the sender or the links, and nothing leaves your phone. It uses this to warn you when an app is installed right after a scam text. You can turn it off at any time in Settings.</string>
+    <string name="partner_connect_allow">Share</string>
+    <string name="partner_connect_deny">Not now</string>
+    <string name="partner_connected">Scam warnings are now shared with Perfsentient</string>
+    <string name="settings_partner_sharing">Share scam warnings with Perfsentient</string>
+    <string name="settings_partner_sharing_summary">Only the time and type of each warning, never the message or sender. Turning it off deletes what was shared.</string>
 </resources>

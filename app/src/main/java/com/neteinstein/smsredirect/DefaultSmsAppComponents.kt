@@ -66,8 +66,11 @@ class SmsDeliverReceiver : BroadcastReceiver() {
                     return@launch
                 }
                 val name = container.contactNameResolver.lookupNameByNumber(address) ?: address
-                val suspicious = container.assessIncomingMessageUseCase(address, body).suspicious
-                MessageNotifications.showIncoming(context, threadId, name, body, suspicious)
+                val assessment = container.assessIncomingMessageUseCase(address, body)
+                MessageNotifications.showIncoming(context, threadId, name, body, assessment.suspicious)
+                // Opt-in: only the time and kind of a warning are kept, for Perfsentient.
+                runCatching { container.recordScamCheckUseCase(assessment, body, threadId) }
+                    .onFailure { Log.w(TAG, "Could not record the scam check", it) }
             } finally {
                 pending.finish()
             }

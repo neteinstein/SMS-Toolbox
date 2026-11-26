@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import com.neteinstein.smsredirect.domain.model.LandingScreen
 import com.neteinstein.smsredirect.domain.model.OutgoingAttachment
 import com.neteinstein.smsredirect.domain.model.PhoneAction
 import com.neteinstein.smsredirect.domain.model.RuleType
+import com.neteinstein.smsredirect.domain.partner.ScamSignalsContract
 import com.neteinstein.smsredirect.presentation.backup.BackupScreen
 import com.neteinstein.smsredirect.presentation.backup.BackupViewModel
 import com.neteinstein.smsredirect.presentation.backup.BackupViewModelFactory
@@ -107,6 +109,7 @@ import com.neteinstein.smsredirect.presentation.update.UpdatesSection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.io.File
 
 class MainActivity : ComponentActivity() {
@@ -180,8 +183,38 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Perfsentient's "Connect" button opens smsredirect://app/connect?partner=perfsentient.
+                var showPartnerConsent by rememberSaveable { mutableStateOf(savedInstanceState == null && isPartnerConnect(intent)) }
+                val partnerScope = rememberCoroutineScope()
+                if (showPartnerConsent) {
+                    AlertDialog(
+                        onDismissRequest = { showPartnerConsent = false },
+                        title = { Text(stringResource(R.string.partner_connect_title)) },
+                        text = { Text(stringResource(R.string.partner_connect_message)) },
+                        dismissButton = {
+                            TextButton(onClick = { showPartnerConsent = false }) {
+                                Text(stringResource(R.string.partner_connect_deny))
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showPartnerConsent = false
+                                partnerScope.launch {
+                                    appContainer.setScamSignalSharingUseCase(true)
+                                    Toast.makeText(this@MainActivity, R.string.partner_connected, Toast.LENGTH_SHORT).show()
+                                }
+                            }) { Text(stringResource(R.string.partner_connect_allow)) }
+                        },
+                    )
+                }
+
                 LaunchedEffect(Unit) {
                     newIntentFlow.collectLatest { intent ->
+                        if (isPartnerConnect(intent)) {
+                            showPartnerConsent = true
+                            newIntentFlow.value = null
+                            return@collectLatest
+                        }
                         val deepLinkRoute = resolveDeepLinkRoute(intent)
                         if (deepLinkRoute != null) {
                             navController.navigate(deepLinkRoute) {
@@ -1086,7 +1119,14 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
+                        val partnerSharing by appContainer.observeScamSignalSharingUseCase().collectAsState(initial = false)
+                        val settingsScope = rememberCoroutineScope()
                         SettingsScreen(
+                            partnerSharing = partnerSharing,
+                            showPartnerSharing = partnerSharing || isPerfsentientInstalled(),
+                            onPartnerSharingChanged = { enabled ->
+                                settingsScope.launch { appContainer.setScamSignalSharingUseCase(enabled) }
+                            },
                             sendWhileRoaming = sendWhileRoaming,
                             showNotifications = showNotifications,
                             forwardPrefix = forwardPrefix,
@@ -1828,6 +1868,27 @@ class MainActivity : ComponentActivity() {
             runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)) }
         }
     }
+
+    /** smsredirect://app/connect?partner=perfsentient: the consent dialog, not a screen. */
+    private fun isPartnerConnect(intent: Intent?): Boolean {
+        val uri = intent?.data ?: return false
+        return uri.scheme == "smsredirect" &&
+            uri.host == "app" &&
+            uri.path == ScamSignalsContract.CONNECT_PATH &&
+            uri.getQueryParameter(ScamSignalsContract.PARTNER_PARAM) == ScamSignalsContract.PARTNER_PERFSENTIENT
+    }
+
+    /** Whether Perfsentient is installed (declared in <queries>), so its Settings switch is worth showing. */
+    private fun isPerfsentientInstalled(): Boolean =
+        listOf(ScamSignalsContract.READER_PACKAGE, ScamSignalsContract.DEBUG_READER_PACKAGE).any { pkg ->
+            runCatching {
+                packageManager.getPackageInfo(
+                    pkg,
+                    android.content.pm.PackageManager.PackageInfoFlags
+                        .of(0),
+                )
+            }.isSuccess
+        }
 
     private fun resolveDeepLinkRoute(intent: Intent?): String? {
         val uri = intent?.data ?: return null

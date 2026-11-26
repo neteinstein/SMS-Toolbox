@@ -57,7 +57,7 @@ android {
         minSdk = 33
         targetSdk = 37
         // release.yml bumps the patch number in this line on every merge to main.
-        versionName = "2.0.25"
+        versionName = "2.0.27"
         versionCode = versionCodeFor(versionName!!, versionCodeBuild)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -78,8 +78,8 @@ android {
 
     // Two distributions of one app: same applicationId and same signing key, so Android treats
     // them as one app and either can update the other. See domain/model/AppFeatures.kt.
-    //   play   -> Google Play bundle. Backup & Restore only; no SEND_SMS, no self-update.
-    //   github -> APK on GitHub releases. Every feature, plus the in-app update check.
+    //   play   -> Google Play bundle. Every feature; SMS permissions only after the role is offered.
+    //   github -> APK on GitHub releases. Every feature, SMS permissions without the role. No self-update.
     flavorDimensions += "distribution"
     productFlavors {
         create("play") {

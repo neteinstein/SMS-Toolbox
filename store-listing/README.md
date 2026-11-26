@@ -4,8 +4,8 @@
 > case "Default SMS handler") with Automate, Schedule, Backup and Restore. The app
 > is built in two flavors (`app/build.gradle.kts`); the **play** flavor, uploaded to
 > Google Play, and the **github** flavor, attached to each GitHub release, are
-> identical except for the **Updates** section in Settings (GitHub only: Play forbids
-> self-updates). Lead with messaging everywhere in this folder.
+> identical except that the github flavor asks for SMS permissions without offering
+> the default SMS role first. Neither self-updates. Lead with messaging everywhere in this folder.
 
 Everything needed to fill in the **Main store listing** (and get a head start on
 **App content > Data safety**) for `com.neteinstein.smsredirect` in the

@@ -104,6 +104,7 @@ import com.neteinstein.smsredirect.domain.usecase.GetSendWhileRoamingUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetShowNotificationsNowUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetShowNotificationsUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetSmsBackupSettingsUseCase
+import com.neteinstein.smsredirect.domain.usecase.HasPendingSmsToolWorkUseCase
 import com.neteinstein.smsredirect.domain.usecase.ImportBackupUseCase
 import com.neteinstein.smsredirect.domain.usecase.MarkConversationReadUseCase
 import com.neteinstein.smsredirect.domain.usecase.MarkUnusedAppInfoShownUseCase
@@ -384,6 +385,12 @@ class SmsRedirectApplication : Application() {
                 soundModeAccessChecker = soundModeAccessChecker,
                 triggerPhoneActionsUseCase =
                     TriggerPhoneActionsUseCase(FindMatchingPhoneActionRulesUseCase(repository, settingsRepository), phoneActionScheduler),
+                hasPendingSmsToolWorkUseCase =
+                    HasPendingSmsToolWorkUseCase(
+                        DistributionModule.features,
+                        repository,
+                        scheduledSmsRepository,
+                    ),
             )
     }
 }
@@ -487,6 +494,7 @@ data class AppContainer(
     val phoneActionExecutor: PhoneActionExecutor,
     val soundModeAccessChecker: SoundModeAccessChecker,
     val triggerPhoneActionsUseCase: TriggerPhoneActionsUseCase,
+    val hasPendingSmsToolWorkUseCase: HasPendingSmsToolWorkUseCase,
 )
 
 data class AppUpdateContainer(

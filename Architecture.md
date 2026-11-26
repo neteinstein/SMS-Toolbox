@@ -15,10 +15,10 @@ SMS Toolbox is an Android SMS/MMS messaging app with a toolbox around it, presen
 | | `play` (Google Play) | `github` (GitHub release APK) |
 |---|---|---|
 | Features | All five tabs | All five tabs |
-| Self-update | none (Play forbids it; `src/play/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES` as a guard) | daily GitHub release check + in-app install (`REQUEST_INSTALL_PACKAGES`) |
+| Self-update | none (Play forbids it; `src/play/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES` as a guard) | none, so it can go to Play's internal track for testers (`src/github/AndroidManifest.xml` has the same guard) |
 | SMS access for Automate / Schedule / Backup (`smsPermissionsWithoutRole`) | default SMS role offered first; SMS permissions alone only after the user declines it | SMS permissions asked for directly; the role is not required |
 
-Each flavor has a `distribution/DistributionModule` (`src/play/…`, `src/github/…`) exposing an `AppFeatures` (`domain/model/`) and, in the github flavor only, the update source and installer. `AppFeatures` reaches everything through `AppContainer.features`: `MainActivity` filters the tabs, the landing screen and the deep links; `SettingsScreen` hides the Redirect/Schedule settings when neither ships; `SmsReceiver` skips forwarding and `SendScheduledSmsWorker` drops sends when their feature is off. No code outside `DistributionModule` checks the flavor.
+Each flavor has a `distribution/DistributionModule` (`src/play/…`, `src/github/…`) exposing an `AppFeatures` (`domain/model/`). Neither provides update services. `AppFeatures` reaches everything through `AppContainer.features`: `MainActivity` filters the tabs, the landing screen and the deep links; `SettingsScreen` hides the Redirect/Schedule settings when neither ships; `SmsReceiver` skips forwarding and `SendScheduledSmsWorker` drops sends when their feature is off. No code outside `DistributionModule` checks the flavor.
 
 All five share the same app shell (permissions flow, Settings screen, deep-link handling) but are otherwise independent end-to-end: separate domain models, separate Room tables, separate use cases, separate WorkManager jobs.
 
@@ -624,15 +624,9 @@ mean "unset" and `SmsBackupSettingsRepositoryImpl` applies the real defaults, mi
 | `forwardPrefix` | `SMS Toolbox:` | Text prepended to forwarded message body |
 | `showNotifications` | `false` | Show a notification after each successful forward or scheduled send |
 
-## In-app update (github flavor)
+## In-app update (dormant)
 
-- `domain/update/`: `AppReleaseSource`, `AppUpdateRepository`, `AppUpdateInstaller` interfaces and `AppVersions` (numeric dotted-version comparison).
-- `CheckForAppUpdateUseCase`: fetches the latest release at most once per 24 h unless forced ("Check for updates"); a failed fetch is not recorded, so the next launch retries. `GetAvailableAppUpdateUseCase` emits the stored latest release only while it is newer than `BuildConfig.VERSION_NAME`, so the banner disappears once the update is installed without another request.
-- `data/update/SharedPreferencesAppUpdateRepository`: last-check time and latest-release metadata, in SharedPreferences (a disposable cache; no Room migration).
-- `src/github/.../distribution/`: `GitHubReleaseSource` (unauthenticated `GET api.github.com/repos/neteinstein/SMS-Redirect/releases/latest`), `GitHubReleaseParser` (accepts only APK URLs under this repository's `releases/download/`), `ApkUpdateInstaller` (asks for "install unknown apps" if needed, downloads to `cacheDir/updates`, checks the archive's package name, opens the system installer via `FileProvider`).
-- `presentation/update/AppUpdateViewModel`: activity-scoped in `MainActivity`; creating it runs the launch check. `UpdateAvailableBanner` sits in each home tab's `topBanner` slot and opens Settings, where `UpdatesSection` is the first section.
-
-Debug builds disable it (`.test` applicationId suffix: a release APK could never install over them).
+No flavor self-updates: both `DistributionModule`s return no `AppUpdateServices` and `AppFeatures.selfUpdate` is false. The shared pieces stay in `main` (`domain/update/`, `CheckForAppUpdateUseCase`, `GetAvailableAppUpdateUseCase`, `SharedPreferencesAppUpdateRepository`, `presentation/update/`) but never run. The GitHub release source and APK installer were removed from `src/github/`.
 
 ## Keep-alive reminder
 

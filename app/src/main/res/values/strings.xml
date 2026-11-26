@@ -14,6 +14,7 @@
 
     <string name="sms_permission_denied_title">Can\'t continue without SMS permission</string>
     <string name="sms_permission_denied_message">SMS Toolbox can\'t do this without SMS permission. Grant the permission to continue.</string>
+    <string name="sms_permission_blocked_message">SMS permission is still off and Android won\'t ask again, so SMS Toolbox can\'t receive or send SMS yet. In the app settings, open Permissions → SMS and choose Allow.\n\nIf SMS is greyed out, first tap the three-dot menu (top right) and select \"Allow restricted settings\".</string>
 
     <string name="contacts_permission_rationale_title">Contacts permission needed</string>
     <string name="contacts_permission_rationale_message">SMS Toolbox needs access to your contacts so you can pick a sender or target directly from your contact list instead of typing a number.</string>
@@ -438,6 +439,13 @@
     <string name="sms_access_banner_automate">Your automations won\'t run until SMS Toolbox can receive and send SMS.</string>
     <string name="sms_access_banner_schedule">Scheduled messages won\'t be sent until SMS Toolbox can send SMS.</string>
     <string name="sms_access_banner_action">Allow</string>
+    <string name="sms_tools_paused_channel_name">Automations and schedules stopped</string>
+    <string name="sms_tools_paused_channel_description">Tells you when automations or scheduled messages can no longer run because SMS access was lost</string>
+    <string name="sms_tools_paused_title">Automations and schedules stopped</string>
+    <string name="sms_tools_paused_notification_text">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access. Tap to keep your automations and scheduled messages running.</string>
+    <string name="sms_tools_paused_message">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access and your automations and scheduled messages stopped. You can keep your current messaging app and give SMS Toolbox only the SMS permissions they need, or make it your default SMS app again.</string>
+    <string name="sms_tools_paused_set_default">Set as default</string>
+    <string name="sms_tools_paused_message_role_first">SMS Toolbox is no longer your default SMS app, so Android took back its SMS access and your automations and scheduled messages stopped. Make it your default SMS app again to resume them. If you would rather keep your current messaging app, you can then give SMS Toolbox only the SMS permissions they need.</string>
 
     <!-- Perfsentient partnership: shares only the time and kind of scam warnings, after the user opts in. -->
     <string name="partner_permission_label">read scam-warning times and types</string>

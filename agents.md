@@ -196,6 +196,13 @@ Both must pass before merging. Always run these locally before pushing.
   to the **internal** track for testers and refuses any other track: it asks for SMS permissions
   without the role, which the declared "Default SMS handler" use case does not allow on a
   released track. Never promote that release.
+- **The Perfsentient contract is shared and one-way.** `domain/partner/ScamSignalsContract.kt` is
+  copied verbatim (only the package line differs) into Perfsentient; change both together and bump
+  `CONTRACT_VERSION` for anything a reader must know. Only scam-warning metadata (time, `SpamSignal`
+  names, has-link, thread id) may cross it: never message text, numbers, names or links, which
+  would also break the Play SMS policy above. Sharing stays opt-in and off by default. Keep the
+  provider's permission `signature|knownSigner`, and keep Perfsentient's release certificates in
+  `src/main/res/values/partner_certs.xml` (the debug key only in `src/debug`).
 - **Never hardcode Play's `changesNotSentForReview`.** Play requires or refuses it depending on
   the app's publishing state, which changes in Play Console. `.github/scripts/play_publish.py`
   (used by `release.yml` and `publish-play-store.yml`) tries one setting and retries the commit

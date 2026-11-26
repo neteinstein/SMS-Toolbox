@@ -206,7 +206,11 @@ How the app satisfies the policy, so the form and the video can say so:
   reviewer objects, removing the "Use SMS permissions only" button from the
   decline dialog in `MainActivity` makes every SMS feature require the role.
 - **No prohibited use.** No OTP/account verification, no analytics on message
-  content, no ad targeting, no keyboard. Firebase events never carry numbers,
+  content, no ad targeting, no keyboard. The optional sharing with Perfsentient
+  (off by default, turned on by the user) passes only the time and kind of the
+  on-device spam/fraud warnings to another app of the same developer on the same
+  phone, for the same anti-fraud purpose; never message text, senders or links.
+  Mention it in the declaration's description of the spam protection. Firebase events never carry numbers,
   names or text (`domain/analytics/AnalyticsEvents.kt`).
 - **No library requests SMS permissions on its own.** The only SMS code is the
   app's own (`data/messaging/`, `DefaultSmsAppComponents.kt`); the MMS PDU codec

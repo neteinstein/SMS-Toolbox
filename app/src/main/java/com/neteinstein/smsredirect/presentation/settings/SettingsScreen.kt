@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Visibility
@@ -55,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -101,6 +104,10 @@ fun SettingsScreen(
     showMessagingSettings: Boolean = true,
     /** The Updates section, shown first; null in builds without the self-update. */
     updatesSection: (@Composable () -> Unit)? = null,
+    /** Sharing scam-warning metadata with Perfsentient; shown when Perfsentient is installed or sharing is on. */
+    partnerSharing: Boolean = false,
+    showPartnerSharing: Boolean = false,
+    onPartnerSharingChanged: (Boolean) -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -153,6 +160,11 @@ fun SettingsScreen(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
+            if (showPartnerSharing) {
+                PartnerSharingRow(checked = partnerSharing, onCheckedChange = onPartnerSharingChanged)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            }
+
             if (showMessagingSettings) {
                 MessagingSettings(
                     sendWhileRoaming = sendWhileRoaming,
@@ -183,6 +195,38 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PartnerSharingRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(imageVector = Icons.Default.Shield, contentDescription = null)
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+        ) {
+            Text(text = stringResource(R.string.settings_partner_sharing), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.settings_partner_sharing_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        // The row toggles; the switch mirrors it.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

@@ -450,4 +450,15 @@
     <string name="sms_tools_paused_message">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Pode manter a sua app de mensagens atual e dar ao SMS Toolbox apenas as permissões de SMS de que precisam, ou torná-la de novo a sua app de SMS predefinida.</string>
     <string name="sms_tools_paused_set_default">Definir como predefinida</string>
     <string name="sms_tools_paused_message_role_first">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Torne-a de novo a sua app de SMS predefinida para as retomar. Se preferir manter a sua app de mensagens atual, pode depois dar ao SMS Toolbox apenas as permissões de SMS de que precisam.</string>
+
+    <!-- Parceria com o Perfsentient: partilha só a hora e o tipo dos avisos de burla, depois de o utilizador aceitar. -->
+    <string name="partner_permission_label">ler a hora e o tipo dos avisos de burla</string>
+    <string name="partner_permission_description">Permite ao Perfsentient saber quando o SMS Toolbox assinalou uma mensagem como possível burla e porquê. Nunca a mensagem, o remetente ou as ligações.</string>
+    <string name="partner_connect_title">Partilhar avisos de burla com o Perfsentient?</string>
+    <string name="partner_connect_message">O Perfsentient, a app de saúde do telemóvel instalada neste telemóvel, vai saber quando uma mensagem foi assinalada como possível burla, porquê (por exemplo uma ligação encurtada ou uma taxa de encomenda) e se tinha uma ligação. Nunca vê a mensagem, o remetente nem as ligações, e nada sai do telemóvel. Usa isto para o avisar quando uma app é instalada logo a seguir a uma mensagem de burla. Pode desativar a qualquer momento nas Definições.</string>
+    <string name="partner_connect_allow">Partilhar</string>
+    <string name="partner_connect_deny">Agora não</string>
+    <string name="partner_connected">Os avisos de burla são agora partilhados com o Perfsentient</string>
+    <string name="settings_partner_sharing">Partilhar avisos de burla com o Perfsentient</string>
+    <string name="settings_partner_sharing_summary">Só a hora e o tipo de cada aviso, nunca a mensagem ou o remetente. Ao desativar, apaga o que foi partilhado.</string>
 </resources>

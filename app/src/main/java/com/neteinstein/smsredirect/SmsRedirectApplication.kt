@@ -21,6 +21,7 @@ import com.neteinstein.smsredirect.data.repository.ScheduledSmsRepositoryImpl
 import com.neteinstein.smsredirect.data.repository.SettingsRepositoryImpl
 import com.neteinstein.smsredirect.data.repository.SharedPreferencesKeepAliveReminderRepository
 import com.neteinstein.smsredirect.data.repository.SharedPreferencesMessagingSettingsRepository
+import com.neteinstein.smsredirect.data.repository.SharedPreferencesScamSignalShareRepository
 import com.neteinstein.smsredirect.data.repository.SharedPreferencesTrustedSenderRepository
 import com.neteinstein.smsredirect.data.repository.SmsBackupSettingsRepositoryImpl
 import com.neteinstein.smsredirect.data.repository.SmsBackupStateRepositoryImpl
@@ -94,6 +95,7 @@ import com.neteinstein.smsredirect.domain.usecase.GetMessagingSettingsUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetOrCreateConversationUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetRuleUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetRulesUseCase
+import com.neteinstein.smsredirect.domain.usecase.GetScamSignalsForPartnerUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetScheduledSmsCategoriesUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetScheduledSmsHistoryUseCase
 import com.neteinstein.smsredirect.domain.usecase.GetScheduledSmsListUseCase
@@ -106,8 +108,10 @@ import com.neteinstein.smsredirect.domain.usecase.HasPendingSmsToolWorkUseCase
 import com.neteinstein.smsredirect.domain.usecase.ImportBackupUseCase
 import com.neteinstein.smsredirect.domain.usecase.MarkConversationReadUseCase
 import com.neteinstein.smsredirect.domain.usecase.MarkUnusedAppInfoShownUseCase
+import com.neteinstein.smsredirect.domain.usecase.ObserveScamSignalSharingUseCase
 import com.neteinstein.smsredirect.domain.usecase.ObserveTrustedSendersUseCase
 import com.neteinstein.smsredirect.domain.usecase.RecordForwardHistoryUseCase
+import com.neteinstein.smsredirect.domain.usecase.RecordScamCheckUseCase
 import com.neteinstein.smsredirect.domain.usecase.RecordScheduledSmsHistoryUseCase
 import com.neteinstein.smsredirect.domain.usecase.ReorderRulesUseCase
 import com.neteinstein.smsredirect.domain.usecase.ReorderScheduledSmsUseCase
@@ -123,6 +127,7 @@ import com.neteinstein.smsredirect.domain.usecase.SetForwardPrefixUseCase
 import com.neteinstein.smsredirect.domain.usecase.SetKeepHistoryUseCase
 import com.neteinstein.smsredirect.domain.usecase.SetKeepScheduleHistoryUseCase
 import com.neteinstein.smsredirect.domain.usecase.SetLandingScreenUseCase
+import com.neteinstein.smsredirect.domain.usecase.SetScamSignalSharingUseCase
 import com.neteinstein.smsredirect.domain.usecase.SetSendWhileRoamingUseCase
 import com.neteinstein.smsredirect.domain.usecase.SetShowNotificationsUseCase
 import com.neteinstein.smsredirect.domain.usecase.ShouldSendKeepAliveReminderUseCase
@@ -192,6 +197,10 @@ class SmsRedirectApplication : Application() {
                 getSharedPreferences(SharedPreferencesTrustedSenderRepository.PREFS_NAME, MODE_PRIVATE),
             )
         val spamFraudDetector = SpamFraudDetector()
+        val scamSignalShareRepository =
+            SharedPreferencesScamSignalShareRepository(
+                getSharedPreferences(SharedPreferencesScamSignalShareRepository.PREFS_NAME, MODE_PRIVATE),
+            )
         val messageSender = AndroidMessageSender(this, messageStore, messagingSettingsRepository)
         val mmsDownloader = AndroidMmsDownloader(this, messageStore, messagingSettingsRepository)
         // Send/download PDU files whose platform callback never came (process killed, reboot).
@@ -359,6 +368,10 @@ class SmsRedirectApplication : Application() {
                 assessIncomingMessageUseCase =
                     AssessIncomingMessageUseCase(spamFraudDetector, trustedSenderRepository, contactNameResolver),
                 assessConversationRiskUseCase = AssessConversationRiskUseCase(spamFraudDetector, contactNameResolver),
+                recordScamCheckUseCase = RecordScamCheckUseCase(scamSignalShareRepository),
+                observeScamSignalSharingUseCase = ObserveScamSignalSharingUseCase(scamSignalShareRepository),
+                setScamSignalSharingUseCase = SetScamSignalSharingUseCase(scamSignalShareRepository),
+                getScamSignalsForPartnerUseCase = GetScamSignalsForPartnerUseCase(scamSignalShareRepository, defaultSmsAppChecker),
                 observeTrustedSendersUseCase = ObserveTrustedSendersUseCase(trustedSenderRepository),
                 trustSendersUseCase = TrustSendersUseCase(trustedSenderRepository),
                 untrustSendersUseCase = UntrustSendersUseCase(trustedSenderRepository),
@@ -465,6 +478,11 @@ data class AppContainer(
     val downloadMmsUseCase: DownloadMmsUseCase,
     val assessIncomingMessageUseCase: AssessIncomingMessageUseCase,
     val assessConversationRiskUseCase: AssessConversationRiskUseCase,
+    /** Scam-warning sharing with Perfsentient (opt-in, metadata only; see ScamSignalsContract). */
+    val recordScamCheckUseCase: RecordScamCheckUseCase,
+    val observeScamSignalSharingUseCase: ObserveScamSignalSharingUseCase,
+    val setScamSignalSharingUseCase: SetScamSignalSharingUseCase,
+    val getScamSignalsForPartnerUseCase: GetScamSignalsForPartnerUseCase,
     val observeTrustedSendersUseCase: ObserveTrustedSendersUseCase,
     val trustSendersUseCase: TrustSendersUseCase,
     val untrustSendersUseCase: UntrustSendersUseCase,

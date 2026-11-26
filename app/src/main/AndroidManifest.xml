@@ -53,6 +53,22 @@
          Declared as "Analytics" only — not used for ads or attribution. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
+    <!-- Lets Perfsentient (an on-device phone-health monitor) read the time and kind of the scam
+         warnings this app shows, after the user opts in. signature|knownSigner: only apps signed
+         with a certificate listed in @array/scam_signal_reader_certs can hold it. -->
+    <permission
+        android:name="${applicationId}.permission.READ_SCAM_SIGNALS"
+        android:description="@string/partner_permission_description"
+        android:knownCerts="@array/scam_signal_reader_certs"
+        android:label="@string/partner_permission_label"
+        android:protectionLevel="signature|knownSigner" />
+
+    <!-- To show the "Share scam warnings with Perfsentient" switch only when Perfsentient is installed. -->
+    <queries>
+        <package android:name="org.neteinstein.perfsentient" />
+        <package android:name="org.neteinstein.perfsentient.debug" />
+    </queries>
+
     <application
         android:name=".SmsRedirectApplication"
         android:allowBackup="true"
@@ -178,6 +194,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Read-only scam-warning metadata for Perfsentient (see ScamSignalsContract). -->
+        <provider
+            android:name=".ScamSignalsProvider"
+            android:authorities="${applicationId}.scamsignals"
+            android:exported="true"
+            android:readPermission="${applicationId}.permission.READ_SCAM_SIGNALS"
+            android:writePermission="${applicationId}.permission.READ_SCAM_SIGNALS" />
 
         <!-- Disable androidx.profileinstaller's automatic App Startup initializer.
              Some OEM builds report Build.VERSION.SDK_INT >= 33 without actually implementing

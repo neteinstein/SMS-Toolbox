@@ -32,6 +32,12 @@ carrier's MMSC onto the device. Nothing in the messaging feature reaches the
 developer or Firebase: notifications are local, and no analytics event or crash
 report carries a number, name, attachment or message text.
 
+**Sharing scam warnings with Perfsentient does not change these answers either.**
+It is off by default, turned on by the user, stays on the device (Perfsentient
+reads it through a signature-protected content provider and has no internet
+permission), and carries only the time and kind of a warning, never message
+content or identifiers. Nothing reaches the developer or a third party.
+
 **Delivery and read reports do not change these answers either.** They are off by default,
 turned on by the user in Settings → Message receipts, and travel between the user's phone, the
 carrier and the other party (user-initiated, like the messages). An MMS read report tells the

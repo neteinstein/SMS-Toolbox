@@ -113,9 +113,8 @@ build before promoting to `alpha`/`beta`/`production`.
 ### Manual test script
 
 This is the **play** flavor: every tab (Messages, Automate, Schedule, Backup,
-Restore), no self-update. The **github** flavor differs only in asking for SMS
-permissions without offering the role first (`./gradlew installGithubDebug`, see
-"GitHub build" below).
+Restore), no self-update. The **github** flavor behaves the same
+(`./gradlew installGithubDebug`, see "GitHub build" below).
 
 **Default SMS app and Messages tab**
 - [ ] Fresh install: the first thing asked is to become the **default SMS app**
@@ -126,9 +125,10 @@ permissions without offering the role first (`./gradlew installGithubDebug`, see
       inactive) under a warning bar; its **Set as default** button brings the
       role prompt back, and accepting enables both tabs.
 - [ ] Still without the role: adding a rule, a scheduled SMS or enabling
-      Backup offers the role again; declining → **Use SMS permissions only** →
-      grant → the feature works (forwarding, scheduled sends and backup run),
-      while Messages and Restore stay disabled.
+      Backup offers the role again; declining shows no SMS permission prompt,
+      only a dialog with **Open settings**. Allowing SMS there → back in the
+      app the "Allow" banner is gone and the feature works (forwarding,
+      scheduled sends and backup run), while Messages and Restore stay disabled.
 - [ ] Accepting: Contacts and Notifications are asked right after; the inbox
       lists existing conversations, newest first, unread ones bold.
 - [ ] New message (+): a typed number, a picked contact (no Contacts prompt —

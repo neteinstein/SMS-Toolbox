@@ -12,9 +12,6 @@
     <string name="sideload_warning_title">Permitir definições restritas</string>
     <string name="sideload_warning_message">Esta app não foi instalada pela Play Store. É necessário um passo extra:\n\n1. Vá a Definições > Apps > SMS Toolbox\n2. Toque no menu de três pontos (canto superior direito)\n3. Selecione \"Permitir definições restritas\"\n\nPrima OK para abrir o ecrã de definições da app.</string>
 
-    <string name="sms_permission_denied_title">Não é possível continuar sem permissão de SMS</string>
-    <string name="sms_permission_denied_message">O SMS Toolbox não pode fazer isto sem permissão de SMS. Conceda a permissão para continuar.</string>
-    <string name="sms_permission_blocked_message">A permissão de SMS continua desativada e o Android não volta a pedi-la, por isso o SMS Toolbox ainda não pode receber nem enviar SMS. Nas definições da app, abra Autorizações → SMS e escolha Permitir.\n\nSe SMS estiver desativado, toque primeiro no menu de três pontos (canto superior direito) e selecione \"Permitir definições restritas\".</string>
 
     <string name="contacts_permission_rationale_title">Permissão de contactos necessária</string>
     <string name="contacts_permission_rationale_message">O SMS Toolbox precisa de aceder aos seus contactos para poder escolher um remetente ou destinatário diretamente da sua lista de contactos em vez de digitar um número.</string>
@@ -316,8 +313,7 @@
     <string name="default_sms_rationale_confirm">Continuar</string>
     <string name="default_sms_declined_title">O SMS Toolbox não é a sua app de SMS predefinida</string>
     <string name="default_sms_declined_message">As Mensagens e o Restauro só funcionam enquanto o SMS Toolbox for a sua app de SMS predefinida; até lá aparecem desativados. Automatizar, Agendar e Cópia continuam a funcionar. Pode defini-la a qualquer momento nos separadores Mensagens ou Restaurar.</string>
-    <string name="default_sms_declined_message_tools">Pode manter a sua app de mensagens atual e dar ao SMS Toolbox apenas as permissões de SMS de que esta funcionalidade precisa. As Mensagens e o Restauro ficam desativados até o SMS Toolbox ser a sua app de SMS predefinida.</string>
-    <string name="default_sms_declined_permissions_only">Usar só permissões de SMS</string>
+    <string name="default_sms_declined_message_tools">Pode manter a sua app de mensagens atual: Automatizar, Agendar e Cópia também funcionam se permitir SMS ao SMS Toolbox nas definições da app (Autorizações → SMS → Permitir; se SMS estiver desativado, toque primeiro no menu de três pontos no canto superior direito e selecione \"Permitir definições restritas\"). As Mensagens e o Restauro ficam desativados até o SMS Toolbox ser a sua app de SMS predefinida.</string>
     <string name="new_message_title">Nova mensagem</string>
     <string name="new_message_to">Para</string>
     <string name="new_message_to_hint">Número de telefone ou email</string>
@@ -447,9 +443,8 @@
     <string name="sms_tools_paused_channel_description">Avisa quando as automatizações ou as mensagens agendadas deixam de poder funcionar por falta de acesso a SMS</string>
     <string name="sms_tools_paused_title">Automatizações e agendamentos parados</string>
     <string name="sms_tools_paused_notification_text">O SMS Toolbox deixou de ser a sua app de SMS predefinida e o Android retirou-lhe o acesso a SMS. Toque para manter as automatizações e as mensagens agendadas a funcionar.</string>
-    <string name="sms_tools_paused_message">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Pode manter a sua app de mensagens atual e dar ao SMS Toolbox apenas as permissões de SMS de que precisam, ou torná-la de novo a sua app de SMS predefinida.</string>
     <string name="sms_tools_paused_set_default">Definir como predefinida</string>
-    <string name="sms_tools_paused_message_role_first">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Torne-a de novo a sua app de SMS predefinida para as retomar. Se preferir manter a sua app de mensagens atual, pode depois dar ao SMS Toolbox apenas as permissões de SMS de que precisam.</string>
+    <string name="sms_tools_paused_message_role_first">O SMS Toolbox deixou de ser a sua app de SMS predefinida, por isso o Android retirou-lhe o acesso a SMS e as suas automatizações e mensagens agendadas pararam. Torne-a de novo a sua app de SMS predefinida para as retomar. Se preferir manter a sua app de mensagens atual, permita SMS ao SMS Toolbox nas definições da app (Autorizações → SMS → Permitir).</string>
 
     <!-- Parceria com o Perfsentient: partilha só a hora e o tipo dos avisos de burla, depois de o utilizador aceitar. -->
     <string name="partner_permission_label">ler a hora e o tipo dos avisos de burla</string>

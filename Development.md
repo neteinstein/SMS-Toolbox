@@ -101,7 +101,7 @@ When deploying the app from Android Studio or ADB, it is considered **sideloaded
 1. Go to **Settings > Apps > SMS Toolbox**
 2. Tap the **three-dot menu** (top right)
 3. Select **"Allow restricted settings"**
-4. Back in the app, accept the "set as default SMS app" prompt (the SMS permissions come with the role); you can instead decline it and choose "Use SMS permissions only" when adding a rule or scheduled SMS (Messages and Restore then stay disabled)
+4. Back in the app, accept the "set as default SMS app" prompt (the SMS permissions come with the role); you can instead decline it and allow SMS for the app in Android's app settings (the decline dialog's "Open settings"); Automate, Schedule and Backup then work, Messages and Restore stay disabled
 5. Tap "pick contact" from a rule or scheduled SMS to trigger and grant **Contacts** permission if you want to use the contact picker
 
 ### Verifying the receiver works

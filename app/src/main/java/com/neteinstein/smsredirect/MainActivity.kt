@@ -264,13 +264,9 @@ class MainActivity : ComponentActivity() {
 
                 var showBatteryDialog by remember { mutableStateOf(false) }
                 var pendingSmsAction by remember { mutableStateOf<(() -> Unit)?>(null) }
-                var pendingAllowsPermissionsOnly by remember { mutableStateOf(false) }
+                var pendingOffersSmsSettings by remember { mutableStateOf(false) }
                 var showDefaultSmsRationale by remember { mutableStateOf(false) }
                 var showDefaultSmsDeclined by remember { mutableStateOf(false) }
-                var showSmsDenied by remember { mutableStateOf(false) }
-                // Android refused without asking: denied twice before, or blocked as a restricted
-                // setting (sideloaded APK). Only the app's settings page can grant it now.
-                var showSmsBlocked by remember { mutableStateOf(false) }
                 val showSideloadDialog = remember { mutableStateOf(shouldShowSideloadWarning()) }
 
                 val lifecycleOwnerTop = LocalLifecycleOwner.current
@@ -293,12 +289,11 @@ class MainActivity : ComponentActivity() {
                     }
 
                 // ---- Default SMS app gate -------------------------------------------------
-                // SMS Toolbox is a messaging app. The default SMS role is always requested *before*
-                // any SMS permission (Play's Default SMS handler policy), and the SMS permissions
-                // come with it. Messages and Restore need the role itself and are shown disabled
-                // without it. Automate, Schedule and Backup can run on SMS permissions alone: the
-                // GitHub build asks for them directly, the Play build only after the user declined
-                // the role (AppFeatures.smsPermissionsWithoutRole).
+                // SMS Toolbox is a messaging app. SMS permissions are only ever requested together
+                // with the default SMS role (Play's Default SMS handler policy): without the role,
+                // the app never asks for them. Messages and Restore need the role itself and are
+                // shown disabled without it. Automate, Schedule and Backup also run on the SMS
+                // permissions alone, but only if the user grants them in the app's settings.
                 val defaultSmsAppChecker = appContainer.defaultSmsAppChecker
                 var roleCheckTick by remember { mutableIntStateOf(0) }
                 val isDefaultSmsApp =
@@ -322,25 +317,6 @@ class MainActivity : ComponentActivity() {
                     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
                         if (hasSmsPermissions()) runPendingSmsAction() else pendingSmsAction = null
                     }
-                val permissionsOnlyLauncher =
-                    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-                        roleCheckTick++
-                        if (hasToolSmsPermissions()) {
-                            runPendingSmsAction()
-                        } else {
-                            pendingSmsAction = null
-                            val askedAgainLater =
-                                toolSmsPermissions.filterNot(::isGranted).any(::shouldShowRequestPermissionRationale)
-                            if (askedAgainLater) showSmsDenied = true else showSmsBlocked = true
-                        }
-                    }
-                // Contacts and notifications ride along, as they do after the role is granted:
-                // forwarded messages name the sender, and forwards and keep-alive reminders are
-                // announced. Only the SMS grants are required (see permissionsOnlyLauncher).
-                val launchPermissionsOnlyRequest = {
-                    val missingOptional = afterRolePermissions.filterNot(::isGranted)
-                    permissionsOnlyLauncher.launch(toolSmsPermissions + missingOptional)
-                }
                 val roleLauncher =
                     rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                         roleCheckTick++
@@ -368,29 +344,27 @@ class MainActivity : ComponentActivity() {
                         action()
                     } else {
                         pendingSmsAction = action
-                        pendingAllowsPermissionsOnly = false
+                        pendingOffersSmsSettings = false
                         showDefaultSmsRationale = true
                     }
                 }
 
                 /**
-                 * For Automate, Schedule and Backup, which also work without the role. The GitHub
-                 * build asks for the SMS permissions these tools need directly
-                 * (`AppFeatures.smsPermissionsWithoutRole`). The Play build still offers the role
-                 * first, and only if the user declines it are the permissions requested on their
-                 * own; once the user has declined the role, it is not offered again here.
+                 * For Automate, Schedule and Backup, which also work without the role. The role is
+                 * offered; the SMS permissions are never requested on their own. If the user
+                 * declines the role (or declined it before), they are told they can allow SMS for
+                 * the app in its settings instead, which is enough for these tools.
                  */
                 val requireSmsAccess: (() -> Unit) -> Unit = { action ->
-                    val askPermissionsDirectly =
-                        features.smsPermissionsWithoutRole || hasDeclinedDefaultSmsRole()
                     if (hasToolSmsPermissions()) {
                         action()
-                    } else if (askPermissionsDirectly && !defaultSmsAppChecker.isDefaultSmsApp()) {
+                    } else if (hasDeclinedDefaultSmsRole() && !defaultSmsAppChecker.isDefaultSmsApp()) {
                         pendingSmsAction = action
-                        launchPermissionsOnlyRequest()
+                        pendingOffersSmsSettings = true
+                        showDefaultSmsDeclined = true
                     } else {
                         pendingSmsAction = action
-                        pendingAllowsPermissionsOnly = true
+                        pendingOffersSmsSettings = true
                         showDefaultSmsRationale = true
                     }
                 }
@@ -419,7 +393,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 if (showDefaultSmsDeclined) {
-                    val offerPermissionsOnly = pendingAllowsPermissionsOnly && pendingSmsAction != null
+                    val offerSmsSettings = pendingOffersSmsSettings && pendingSmsAction != null
                     AlertDialog(
                         onDismissRequest = {
                             showDefaultSmsDeclined = false
@@ -429,7 +403,7 @@ class MainActivity : ComponentActivity() {
                         text = {
                             Text(
                                 stringResource(
-                                    if (offerPermissionsOnly) {
+                                    if (offerSmsSettings) {
                                         R.string.default_sms_declined_message_tools
                                     } else {
                                         R.string.default_sms_declined_message
@@ -438,12 +412,13 @@ class MainActivity : ComponentActivity() {
                             )
                         },
                         dismissButton =
-                            if (offerPermissionsOnly) {
+                            if (offerSmsSettings) {
                                 {
                                     TextButton(onClick = {
                                         showDefaultSmsDeclined = false
-                                        launchPermissionsOnlyRequest()
-                                    }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
+                                        pendingSmsAction = null
+                                        openAppSettings()
+                                    }) { Text(stringResource(R.string.unused_app_info_open_settings)) }
                                 }
                             } else {
                                 null
@@ -458,9 +433,8 @@ class MainActivity : ComponentActivity() {
                 }
 
                 // Opened from the notification posted when the role was lost while rules or
-                // schedules were set up. SMS permissions are still only requested through the gate:
-                // the GitHub build can ask for them on their own (requireSmsAccess); the Play build
-                // offers the role first and only offers permissions-only once it is declined.
+                // schedules were set up. The role is offered again; SMS permissions alone are never
+                // requested, only pointed to in the app's settings.
                 var showSmsToolsPaused by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     restoreSmsAccessFlow.collect { restore ->
@@ -473,81 +447,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (showSmsToolsPaused) {
-                    val offerRoleFirst = !features.smsPermissionsWithoutRole
-                    val requestRoleAgain = {
-                        showSmsToolsPaused = false
-                        pendingSmsAction = {}
-                        pendingAllowsPermissionsOnly = true
-                        launchDefaultSmsRoleRequest()
-                    }
                     AlertDialog(
                         onDismissRequest = { showSmsToolsPaused = false },
                         title = { Text(stringResource(R.string.sms_tools_paused_title)) },
-                        text = {
-                            Text(
-                                stringResource(
-                                    if (offerRoleFirst) {
-                                        R.string.sms_tools_paused_message_role_first
-                                    } else {
-                                        R.string.sms_tools_paused_message
-                                    },
-                                ),
-                            )
-                        },
+                        text = { Text(stringResource(R.string.sms_tools_paused_message_role_first)) },
                         dismissButton = {
-                            if (offerRoleFirst) {
-                                TextButton(onClick = { showSmsToolsPaused = false }) {
-                                    Text(stringResource(R.string.default_sms_rationale_not_now))
-                                }
-                            } else {
-                                TextButton(onClick = requestRoleAgain) {
-                                    Text(stringResource(R.string.sms_tools_paused_set_default))
-                                }
-                            }
-                        },
-                        confirmButton = {
-                            if (offerRoleFirst) {
-                                TextButton(onClick = requestRoleAgain) {
-                                    Text(stringResource(R.string.sms_tools_paused_set_default))
-                                }
-                            } else {
-                                TextButton(onClick = {
-                                    showSmsToolsPaused = false
-                                    requireSmsAccess { }
-                                }) { Text(stringResource(R.string.default_sms_declined_permissions_only)) }
-                            }
-                        },
-                    )
-                }
-
-                if (showSmsBlocked) {
-                    AlertDialog(
-                        onDismissRequest = { showSmsBlocked = false },
-                        title = { Text(stringResource(R.string.sms_permission_denied_title)) },
-                        text = { Text(stringResource(R.string.sms_permission_blocked_message)) },
-                        dismissButton = {
-                            TextButton(onClick = { showSmsBlocked = false }) {
-                                Text(stringResource(R.string.default_sms_rationale_not_now))
-                            }
-                        },
-                        confirmButton = {
                             TextButton(onClick = {
-                                showSmsBlocked = false
+                                showSmsToolsPaused = false
                                 openAppSettings()
                             }) { Text(stringResource(R.string.unused_app_info_open_settings)) }
                         },
-                    )
-                }
-
-                if (showSmsDenied) {
-                    AlertDialog(
-                        onDismissRequest = { showSmsDenied = false },
-                        title = { Text(stringResource(R.string.sms_permission_denied_title)) },
-                        text = { Text(stringResource(R.string.sms_permission_denied_message)) },
                         confirmButton = {
-                            TextButton(onClick = { showSmsDenied = false }) {
-                                Text(stringResource(R.string.action_ok))
-                            }
+                            TextButton(onClick = {
+                                showSmsToolsPaused = false
+                                pendingSmsAction = {}
+                                pendingOffersSmsSettings = true
+                                launchDefaultSmsRoleRequest()
+                            }) { Text(stringResource(R.string.sms_tools_paused_set_default)) }
                         },
                     )
                 }
@@ -649,7 +565,7 @@ class MainActivity : ComponentActivity() {
                             if (!isDefaultSmsApp && !hasPromptedForDefaultSmsApp()) {
                                 markPromptedForDefaultSmsApp()
                                 pendingSmsAction = null
-                                pendingAllowsPermissionsOnly = false
+                                pendingOffersSmsSettings = false
                                 showDefaultSmsRationale = true
                             }
                         }

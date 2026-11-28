@@ -2,8 +2,8 @@ name: Build & Release
 
 # One pipeline, two distributions of the same app (same applicationId, same signing key,
 # same versionCode -- see app/build.gradle.kts):
-#   github flavor -> SMS-Toolbox_vX.Y.Z.apk on a GitHub release. Every feature; asks for SMS
-#                    permissions without offering the role first. No self-update.
+#   github flavor -> SMS-Toolbox_vX.Y.Z.apk on a GitHub release. Every feature, same behaviour
+#                    as the play flavor. No self-update.
 #   play flavor   -> app-play-release.aab uploaded to Google Play's internal track, and also
 #                    attached to the GitHub release as SMS-Toolbox_vX.Y.Z.aab for manual uploads.
 #                    The messaging app and every tool; no self-update.

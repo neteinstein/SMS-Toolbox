@@ -78,8 +78,9 @@ android {
 
     // Two distributions of one app: same applicationId and same signing key, so Android treats
     // them as one app and either can update the other. See domain/model/AppFeatures.kt.
-    //   play   -> Google Play bundle. Every feature; SMS permissions only after the role is offered.
-    //   github -> APK on GitHub releases. Every feature, SMS permissions without the role. No self-update.
+    //   play   -> Google Play bundle. Every feature. No self-update.
+    //   github -> APK on GitHub releases. Every feature, same behaviour as play. No self-update.
+    // Both request SMS permissions only together with the default SMS role.
     flavorDimensions += "distribution"
     productFlavors {
         create("play") {

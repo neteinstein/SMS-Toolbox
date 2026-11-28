@@ -4,7 +4,7 @@
 
 SMS Toolbox is a native Android app (Kotlin): a full SMS/MMS messaging app, used as the device's default SMS app (the primary feature, first tab and landing screen), with four tools on top, in tab order: automation rules on incoming SMS (Automate, formerly Redirect: forward the message, or run a phone action such as ring at max volume, vibrate or change the sound mode), sending scheduled messages (Schedule), backing up received and sent SMS to the user's own Gmail account over IMAP (Backup), and restoring them to a phone (Restore). See `Architecture.md` for the full system design.
 
-It ships as two product flavors of the `distribution` dimension: **`play`** (Google Play — every feature) and **`github`** (APK on GitHub releases — every feature, and Automate/Schedule/Backup ask for SMS permissions without offering the default SMS role first). Neither self-updates. Both share the `applicationId`, signing key and `versionCode` so either can install over the other. See `Architecture.md` → "Two distributions".
+It ships as two product flavors of the `distribution` dimension: **`play`** (Google Play — every feature) and **`github`** (APK on GitHub releases — every feature, same behaviour as Play). Neither self-updates. Both share the `applicationId`, signing key and `versionCode` so either can install over the other. See `Architecture.md` → "Two distributions".
 
 The app is named "SMS Toolbox" but the `applicationId` and Kotlin package remain `com.neteinstein.smsredirect`, and the deep link remains `smsredirect://app` — changing them would create a new Play listing and cut existing users off from updates.
 
@@ -167,15 +167,14 @@ Both must pass before merging. Always run these locally before pushing.
 
 ## Traps (read before touching these areas)
 
-- **Play declares "Default SMS handler": in the Play build the role always comes before any SMS
-  permission.** Never call a runtime-permission request for an SMS permission (`READ_SMS`,
-  `RECEIVE_SMS`, `SEND_SMS`, `RECEIVE_MMS`, `RECEIVE_WAP_PUSH`) except through `MainActivity`'s
-  gate (`requireDefaultSmsApp` / `requireSmsAccess`). Messages and Restore need the role itself
-  and are shown disabled (warning bar + "Set as default") without it. Automate, Schedule and
-  Backup run on `toolSmsPermissions` alone: the GitHub build asks for them directly, the Play
-  build only after the user declined the role. That difference is
-  `AppFeatures.smsPermissionsWithoutRole`, false for Play; never turn it on there, since Play
-  requires a "Default SMS handler" app to hold the role before asking for SMS permissions.
+- **Play declares "Default SMS handler": SMS permissions are only ever requested with the role.**
+  Never call a runtime-permission request for an SMS permission (`READ_SMS`, `RECEIVE_SMS`,
+  `SEND_SMS`, `RECEIVE_MMS`, `RECEIVE_WAP_PUSH`) except right after the role is granted, through
+  `MainActivity`'s gate (`requireDefaultSmsApp` / `requireSmsAccess`). Without the role the app
+  never asks for them, in either build. Messages and Restore need the role itself and are shown
+  disabled (warning bar + "Set as default") without it. Automate, Schedule and Backup run on
+  `toolSmsPermissions` alone if the user grants them in the app's settings: when the role is
+  declined, `requireSmsAccess` only points there ("Open settings"), it does not request them.
   Creating or editing rules and schedules is never gated on SMS access; those tabs show an
   "Allow" banner instead. Never use SMS permissions for OTP/verification,
   analytics on message content, or ads, and do not add a library that declares SMS permissions.
@@ -193,9 +192,8 @@ Both must pass before merging. Always run these locally before pushing.
   `release.yml` / `publish-play-store.yml` fail if the uploaded bundle's merged manifest has it.
   Gate features through `AppContainer.features` (`AppFeatures`), never by checking
   `BuildConfig.FLAVOR`. `publish-play-store.yml` with `build: github` uploads the sideload build
-  to the **internal** track for testers and refuses any other track: it asks for SMS permissions
-  without the role, which the declared "Default SMS handler" use case does not allow on a
-  released track. Never promote that release.
+  to the **internal** track for testers and refuses any other track; the public listing is the
+  Play build. Never promote that release.
 - **The Perfsentient contract is shared and one-way.** `domain/partner/ScamSignalsContract.kt` is
   copied verbatim (only the package line differs) into Perfsentient; change both together and bump
   `CONTRACT_VERSION` for anything a reader must know. Only scam-warning metadata (time, `SpamSignal`

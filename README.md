@@ -12,7 +12,7 @@ Android app built with Kotlin + Gradle Kotlin DSL implementing MVVM clean archit
 
 An SMS/MMS messaging app with a toolbox around it. Five bottom-navigation tabs: **Messages** (send and receive SMS, picture and group messages, as your default SMS app), **Redirect** incoming SMS by rule, **Schedule** messages to send later, **Backup** SMS to your own Gmail account, and **Restore** them to a new phone.
 
-On first launch the app asks to become your default SMS app. If you'd rather keep your current messaging app, Redirect, Schedule and Backup still work with SMS permissions only; Messages and Restore are then shown disabled, with a bar offering to make SMS Toolbox the default.
+On first launch the app asks to become your default SMS app. If you'd rather keep your current messaging app, the app won't ask for SMS permissions, but Redirect, Schedule and Backup still work if you allow SMS for it in Android's app settings; Messages and Restore are then shown disabled, with a bar offering to make SMS Toolbox the default.
 
 The Google Play and GitHub versions are the same app with the same features. The only difference is the **Updates** section in Settings: the GitHub version checks GitHub releases and installs updates itself, while Google Play updates the Play version.
 

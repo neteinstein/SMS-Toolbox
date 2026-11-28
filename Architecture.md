@@ -16,7 +16,6 @@ SMS Toolbox is an Android SMS/MMS messaging app with a toolbox around it, presen
 |---|---|---|
 | Features | All five tabs | All five tabs |
 | Self-update | none (Play forbids it; `src/play/AndroidManifest.xml` removes `REQUEST_INSTALL_PACKAGES` as a guard) | none, so it can go to Play's internal track for testers (`src/github/AndroidManifest.xml` has the same guard) |
-| SMS access for Automate / Schedule / Backup (`smsPermissionsWithoutRole`) | default SMS role offered first; SMS permissions alone only after the user declines it | SMS permissions asked for directly; the role is not required |
 
 Each flavor has a `distribution/DistributionModule` (`src/play/…`, `src/github/…`) exposing an `AppFeatures` (`domain/model/`). Neither provides update services. `AppFeatures` reaches everything through `AppContainer.features`: `MainActivity` filters the tabs, the landing screen and the deep links; `SettingsScreen` hides the Redirect/Schedule settings when neither ships; `SmsReceiver` skips forwarding and `SendScheduledSmsWorker` drops sends when their feature is off. No code outside `DistributionModule` checks the flavor.
 
@@ -37,7 +36,7 @@ declaration has to match what the app visibly is.
 
 Two rules from that policy shape the code:
 
-- **The role is requested before any SMS permission (Play build).** `MainActivity`'s default-SMS gate
+- **SMS permissions are only ever requested with the role (both builds).** `MainActivity`'s default-SMS gate
   (`requireDefaultSmsApp` / `requireSmsAccess`) shows an explanation, then
   `RoleManager.createRequestRoleIntent(ROLE_SMS)` (the API-29+ form of
   `Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT`, a no-op since Android 10; minSdk is 33). Android
@@ -48,15 +47,13 @@ Two rules from that policy shape the code:
   role request. Automate, Schedule and Backup go through `requireSmsAccess` and run on
   `toolSmsPermissions` (`RECEIVE_SMS`, `READ_SMS`, `SEND_SMS`) alone: `SmsReceiver` listens to
   `SMS_RECEIVED`, which Android sends to any app holding `RECEIVE_SMS`, and `SmsForwarder` /
-  `ScheduledSmsSender` fall back to `SmsManager` without the role. How those permissions are
-  asked for depends on `AppFeatures.smsPermissionsWithoutRole`:
-  - **GitHub build (true):** `requireSmsAccess` requests `toolSmsPermissions` directly, with
-    contacts and notifications alongside (optional: only the SMS grants are required); the role
-    is not offered. Play's policy does not apply to a sideloaded APK.
-  - **Play build (false):** the role is offered first, and only if the user declines it does the
-    decline dialog offer "Use SMS permissions only". Once the user has declined Android's role
-    dialog (`KEY_DEFAULT_SMS_DECLINED`), `requireSmsAccess` asks for `toolSmsPermissions`
-    directly instead of offering the role again.
+  `ScheduledSmsSender` fall back to `SmsManager` without the role. The app never requests those
+  permissions at runtime without the role: `requireSmsAccess` offers the role, and if the user
+  declines it (or declined it before, `KEY_DEFAULT_SMS_DECLINED`) the decline dialog explains
+  that SMS can be allowed in the app's settings and offers "Open settings". If the user grants
+  them there, the tools run; `hasSmsAccessForTools` is re-read on every resume. The same applies
+  when the role is lost (`SmsToolsAccessCheckWorker` → "Automations and schedules stopped"):
+  the dialog offers the role again or the app's settings.
 
   Creating or editing a rule or a schedule is never gated: Automate and Schedule show a warning
   banner with "Allow" (which runs `requireSmsAccess`) while those permissions are missing.
@@ -643,10 +640,10 @@ Permissions are requested contextually rather than upfront at first launch — t
 | Permission | Requested when | Purpose |
 |---|-----------|---------|
 | Default SMS app role (`RoleManager.ROLE_SMS`) | First launch, and any SMS feature used without it — always **before** any SMS permission | Be the messaging app: receive (`SMS_DELIVER`/`WAP_PUSH_DELIVER`), write sent/received/restored messages. Android grants the SMS permissions below with it |
-| `READ_SMS` / `RECEIVE_SMS` / `SEND_SMS` / `RECEIVE_MMS` / `RECEIVE_WAP_PUSH` | Granted with the role. `RECEIVE_SMS` / `READ_SMS` / `SEND_SMS` (`toolSmsPermissions`) are also requested on their own for Automate/Schedule/Backup: directly in the github build, only after the role was declined in the play build | Show, receive and send SMS/MMS; back up; detect and forward; send scheduled messages |
+| `READ_SMS` / `RECEIVE_SMS` / `SEND_SMS` / `RECEIVE_MMS` / `RECEIVE_WAP_PUSH` | Granted with the role; never requested on their own. Without the role, the user can grant `RECEIVE_SMS` / `READ_SMS` / `SEND_SMS` (`toolSmsPermissions`) in the app's settings, which keeps Automate/Schedule/Backup working | Show, receive and send SMS/MMS; back up; detect and forward; send scheduled messages |
 | `READ_CELL_BROADCASTS` | Granted with the role only; never requested on its own | Not used directly. Android ties the default SMS app's exclusive `READ_CELL_BROADCASTS` app op to this permission: undeclared, the op stays denied and `Telephony.Sms.getDefaultSmsPackage()` returns null to the role holder itself. `AndroidDefaultSmsAppChecker` asks `RoleManager.isRoleHeld` for the same reason |
-| `READ_CONTACTS` | Right after the SMS role is granted, or with the SMS permissions when a tool asks for them without the role; or tapping "pick contact" in a rule/schedule. The New message picker needs none (ACTION_PICK on phone numbers grants the one row) | Names in conversations and notifications; pick contacts for rules and scheduled SMS |
-| `POST_NOTIFICATIONS` | Right after the SMS role is granted, or with the SMS permissions when a tool asks for them without the role; turning on "Show notifications"; enabling backup or starting a restore | Incoming messages; backup/restore progress; forward and scheduled-send confirmations |
+| `READ_CONTACTS` | Right after the SMS role is granted; or tapping "pick contact" in a rule/schedule. The New message picker needs none (ACTION_PICK on phone numbers grants the one row) | Names in conversations and notifications; pick contacts for rules and scheduled SMS |
+| `POST_NOTIFICATIONS` | Right after the SMS role is granted; turning on "Show notifications"; enabling backup or starting a restore | Incoming messages; backup/restore progress; forward and scheduled-send confirmations |
 | `INTERNET` / `ACCESS_NETWORK_STATE` | Not runtime-requested (install-time) | Reach `imap.gmail.com`. Both previously arrived only via manifest merge from the Firebase/WorkManager AARs; they are now declared explicitly |
 | Battery optimization exemption | Right after creating a new rule or scheduled SMS | Prevent Doze from throttling background delivery; declining shows a persistent warning banner on Home until enabled |
 | `VIBRATE` | Not runtime-requested (install-time) | Phone action: vibrate |

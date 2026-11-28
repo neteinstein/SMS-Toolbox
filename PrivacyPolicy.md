@@ -1,13 +1,13 @@
 # Privacy Policy for SMS Toolbox
 
-**Effective date:** November 24, 2026
+**Effective date:** November 28, 2026
 
 SMS Toolbox ("the App", "we", "us") is an Android app developed by [neteinstein](https://github.com/neteinstein). **Its primary purpose is SMS messaging:** it is a full SMS and MMS messaging app that you set as your phone's default SMS app, to read, send and receive your text and picture messages. Around that, it backs up your text messages to your own Gmail account, restores them to a phone, forwards the messages you choose, and sends messages on a schedule.
 
 **Two versions.** The App is published in two versions built from the same source code:
 
 - **Google Play version:** every feature in this policy.
-- **GitHub version** (the APK attached to each release on GitHub): every feature in this policy. It also lets Automate, Schedule and Backup ask for SMS permissions without first offering to become your default SMS app (Section 1).
+- **GitHub version** (the APK attached to each release on GitHub): every feature in this policy, working the same way.
 
 Everything else in this policy applies to both.
 
@@ -28,9 +28,9 @@ Everything else in this policy applies to both.
 
 ## 1. Messaging (the App's main feature)
 
-SMS Toolbox is a messaging app. It works once you make it your **default SMS app**: the App asks for this first, using Android's own prompt, before it requests any SMS permission (except, in the GitHub version, for the features described below), and Android then gives it access to your messages. You can choose another default SMS app at any time in Android Settings; the App then stops receiving messages.
+SMS Toolbox is a messaging app. It works once you make it your **default SMS app**: the App asks for this first, using Android's own prompt, and never requests an SMS permission without it. Android then gives it access to your messages. You can choose another default SMS app at any time in Android Settings; the App then stops receiving messages.
 
-**If you do not make it your default SMS app,** the Messages and Restore tabs are shown disabled, with a reminder and a button to change your mind. Automate, Schedule and Backup can still work. You can create automations and scheduled messages at any time; until the App has SMS access, those tabs show a reminder with an "Allow" button. In the Google Play version, the App first offers the default-SMS-app prompt, and only if you decline it asks for the SMS permissions these features need (to read, receive and send SMS) on their own; after you have declined once, "Allow" asks for those permissions directly. In the GitHub version, "Allow" asks for those permissions directly, without the default-SMS-app prompt.
+**If you do not make it your default SMS app,** the Messages and Restore tabs are shown disabled, with a reminder and a button to change your mind. Automate, Schedule and Backup can still work. You can create automations and scheduled messages at any time; until the App has SMS access, those tabs show a reminder with an "Allow" button, which offers the default-SMS-app prompt again. The App does not ask for SMS permissions on their own. If you decline, it tells you that you can allow SMS for the App yourself in Android's app settings; if you do, Automate, Schedule and Backup work without the App being your default SMS app.
 
 **Reading.** The App shows the conversations and messages in your phone's SMS/MMS storage, with contact names from your phone's contacts. It reads them on your phone only, to display them to you.
 
@@ -147,7 +147,7 @@ Each permission is requested only when a feature needs it, and none of them give
 | Permission | Why |
 |---|---|
 | Default SMS app (role) | Be your messaging app: receive SMS and MMS, save them and the messages you send, and restore backups. Requested first, before any SMS permission. Android grants the SMS permissions below together with it. Messages and Restore need it; the other features can work without it |
-| `READ_SMS` / `RECEIVE_SMS` | Granted with the default SMS app role, or asked for on its own when you first use Automate, Schedule or Backup: in the Google Play version only if you declined the role, in the GitHub version directly. Show your conversations, receive new messages, back them up to Gmail, and check them against your automation rules |
+| `READ_SMS` / `RECEIVE_SMS` | Granted with the default SMS app role; never asked for on its own. Without the role, you can allow it yourself in Android's app settings for Automate, Schedule and Backup. Show your conversations, receive new messages, back them up to Gmail, and check them against your automation rules |
 | `SEND_SMS` | Send the messages you write, forward and schedule |
 | `RECEIVE_MMS` / `RECEIVE_WAP_PUSH` | Receive picture and group messages (MMS) |
 | `READ_CELL_BROADCASTS` | Granted only with the default SMS app role. Android checks it to confirm that the App really is your default SMS app; the App does not read cell broadcasts (emergency alerts) |

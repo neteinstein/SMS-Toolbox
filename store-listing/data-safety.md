@@ -9,8 +9,7 @@ yourself; wording and categories change over time.
 codebase (see `app/build.gradle.kts`): the **play** flavor uploaded to Google Play
 is the SMS/MMS messaging app (declared as the **Default SMS handler**) with
 Automate (formerly Redirect), Schedule, Backup and Restore; the **github** flavor
-is an APK attached to GitHub releases that differs only in letting Automate, Schedule
-and Backup ask for SMS permissions without offering the default SMS role first.
+is an APK attached to GitHub releases with the same features and behaviour.
 Neither self-updates, and both send the same data off the device. The github build is
 only ever uploaded to Play's internal track, for testers; the public listing is the Play build.
 

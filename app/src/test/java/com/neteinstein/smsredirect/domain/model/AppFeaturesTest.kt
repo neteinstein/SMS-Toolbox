@@ -23,14 +23,8 @@ class AppFeaturesTest {
     }
 
     @Test
-    fun `the two builds differ only in SMS access without the role`() {
-        assertEquals(AppFeatures.GITHUB, AppFeatures.PLAY.copy(smsPermissionsWithoutRole = true))
-    }
-
-    @Test
-    fun `the Play build never asks for SMS permissions without offering the role`() {
-        assertFalse(AppFeatures.PLAY.smsPermissionsWithoutRole)
-        assertTrue(AppFeatures.GITHUB.smsPermissionsWithoutRole)
+    fun `the two builds ship the same features`() {
+        assertEquals(AppFeatures.PLAY, AppFeatures.GITHUB)
     }
 
     @Test

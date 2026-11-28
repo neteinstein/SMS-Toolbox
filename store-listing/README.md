@@ -4,8 +4,7 @@
 > case "Default SMS handler") with Automate, Schedule, Backup and Restore. The app
 > is built in two flavors (`app/build.gradle.kts`); the **play** flavor, uploaded to
 > Google Play, and the **github** flavor, attached to each GitHub release, are
-> identical except that the github flavor asks for SMS permissions without offering
-> the default SMS role first. Neither self-updates. Lead with messaging everywhere in this folder.
+> identical. Neither self-updates. Lead with messaging everywhere in this folder.
 
 Everything needed to fill in the **Main store listing** (and get a head start on
 **App content > Data safety**) for `com.neteinstein.smsredirect` in the
@@ -195,16 +194,13 @@ How the app satisfies the policy, so the form and the video can say so:
   explains itself and opens Android's role request (`RoleManager.ROLE_SMS`, the
   API-29+ replacement for `Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT`, which no
   longer does anything on Android 10+; this app's minSdk is 33). The SMS
-  permissions are granted *with* the role. Only when the user explicitly declines
-  the role, and then asks to use Automate, Schedule or Backup anyway ("Use SMS
-  permissions only"), are the three SMS permissions those tools need requested
-  on their own. Messages and Restore are then shown **disabled**, with a warning
-  bar and a "Set as default" button: the messaging app and restore never work
-  without the role.
-  ⚠️ This fallback is a judgment call. Play's policy expects apps declaring
-  "Default SMS handler" to use SMS permissions *as* the default handler. If a
-  reviewer objects, removing the "Use SMS permissions only" button from the
-  decline dialog in `MainActivity` makes every SMS feature require the role.
+  permissions are granted *with* the role, and the app never requests them
+  without it. If the user declines the role, Messages and Restore are shown
+  **disabled**, with a warning bar and a "Set as default" button: the messaging
+  app and restore never work without the role. Automate, Schedule and Backup
+  then only work if the user grants SMS to the app themselves in Android's app
+  settings; the decline dialog says so and offers "Open settings", but the app
+  shows no SMS permission prompt.
 - **No prohibited use.** No OTP/account verification, no analytics on message
   content, no ad targeting, no keyboard. The optional sharing with Perfsentient
   (off by default, turned on by the user) passes only the time and kind of the

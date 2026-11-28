@@ -2,13 +2,15 @@ package com.neteinstein.smsredirect.domain.model
 
 /**
  * Which features this build ships. The two distributions share one codebase, one
- * `applicationId` and one signing key, and differ only in how the tools get SMS access:
+ * `applicationId` and one signing key, and ship the same features:
  *
- * - **play** (Google Play): every feature. SMS permissions come after the default SMS role is
- *   offered (Play's "Default SMS handler" policy).
+ * - **play** (Google Play).
  * - **github** (APK attached to each GitHub release, also uploadable to Play's internal track for
- *   testers): every feature. Automate, Schedule and Backup ask for their SMS permissions directly,
- *   without offering the role first.
+ *   testers).
+ *
+ * In both, SMS permissions are only ever requested together with the default SMS role (Play's
+ * "Default SMS handler" policy). Without the role the app never asks for them; Automate, Schedule
+ * and Backup still run if the user grants them in the app's settings.
  *
  * Neither build self-updates. [selfUpdate] and the update code in `main` remain for a build that
  * might want it again; no flavor turns it on.
@@ -20,12 +22,6 @@ data class AppFeatures(
     val forwarding: Boolean,
     val scheduling: Boolean,
     val selfUpdate: Boolean,
-    /**
-     * Whether Automate, Schedule and Backup ask for their SMS permissions directly, without
-     * offering the default SMS role first. Never in the Play build: an app declaring the
-     * "Default SMS handler" use case must hold the role before asking for SMS permissions.
-     */
-    val smsPermissionsWithoutRole: Boolean,
 ) {
     /** Whether Redirect or Schedule exist, i.e. whether their settings are shown. */
     val sendsSms: Boolean get() = forwarding || scheduling
@@ -43,8 +39,8 @@ data class AppFeatures(
         get() = LandingScreen.entries.filter { resolveLandingScreen(it) == it }
 
     companion object {
-        val ALL = AppFeatures(forwarding = true, scheduling = true, selfUpdate = true, smsPermissionsWithoutRole = true)
+        val ALL = AppFeatures(forwarding = true, scheduling = true, selfUpdate = true)
         val GITHUB = ALL.copy(selfUpdate = false)
-        val PLAY = GITHUB.copy(smsPermissionsWithoutRole = false)
+        val PLAY = GITHUB
     }
 }

@@ -4,8 +4,7 @@ name: Publish to Play Store
 # release.yml; use this to upload the current main (or the branch it is run from) to another track.
 #
 # `build: github` uploads the sideload build to the internal track only, for internal testers.
-# It must never be promoted or released: it asks for SMS permissions without offering the default
-# SMS role first, which the listing's declared "Default SMS handler" use case does not allow.
+# It must never be promoted or released: the public listing is the play build.
 # Anything other than `internal` is refused for it below.
 on:
   workflow_dispatch:

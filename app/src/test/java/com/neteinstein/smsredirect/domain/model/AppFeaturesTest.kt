@@ -42,4 +42,11 @@ class AppFeaturesTest {
         assertTrue(AppFeatures.PLAY.copy(forwarding = false).sendsSms)
         assertTrue(AppFeatures.PLAY.copy(scheduling = false).sendsSms)
     }
+
+    @Test
+    fun `Perfsentient sharing is off in every build`() {
+        assertFalse(AppFeatures.PLAY.scamSignalSharing)
+        assertFalse(AppFeatures.GITHUB.scamSignalSharing)
+        assertFalse(AppFeatures.ALL.scamSignalSharing)
+    }
 }

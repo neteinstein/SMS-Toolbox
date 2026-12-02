@@ -313,7 +313,8 @@
     <string name="default_sms_rationale_confirm">Continuar</string>
     <string name="default_sms_declined_title">O SMS Toolbox não é a sua app de SMS predefinida</string>
     <string name="default_sms_declined_message">As Mensagens e o Restauro só funcionam enquanto o SMS Toolbox for a sua app de SMS predefinida; até lá aparecem desativados. Automatizar, Agendar e Cópia continuam a funcionar. Pode defini-la a qualquer momento nos separadores Mensagens ou Restaurar.</string>
-    <string name="default_sms_declined_message_tools">Pode manter a sua app de mensagens atual: Automatizar, Agendar e Cópia também funcionam se permitir SMS ao SMS Toolbox nas definições da app (Autorizações → SMS → Permitir; se SMS estiver desativado, toque primeiro no menu de três pontos no canto superior direito e selecione \"Permitir definições restritas\"). As Mensagens e o Restauro ficam desativados até o SMS Toolbox ser a sua app de SMS predefinida.</string>
+    <string name="default_sms_declined_message_tools">Pode manter a sua app de mensagens atual: Automatizar, Agendar e Cópia também funcionam se permitir SMS ao SMS Toolbox nas definições da app (Autorizações → SMS → Permitir). As Mensagens e o Restauro ficam desativados até o SMS Toolbox ser a sua app de SMS predefinida.</string>
+    <string name="sms_settings_restricted_hint">Se SMS estiver desativado, toque primeiro no menu de três pontos no canto superior direito e selecione \"Permitir definições restritas\".</string>
     <string name="new_message_title">Nova mensagem</string>
     <string name="new_message_to">Para</string>
     <string name="new_message_to_hint">Número de telefone ou email</string>

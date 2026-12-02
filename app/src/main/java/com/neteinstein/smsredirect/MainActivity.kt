@@ -401,15 +401,16 @@ class MainActivity : ComponentActivity() {
                         },
                         title = { Text(stringResource(R.string.default_sms_declined_title)) },
                         text = {
-                            Text(
-                                stringResource(
-                                    if (offerSmsSettings) {
-                                        R.string.default_sms_declined_message_tools
-                                    } else {
-                                        R.string.default_sms_declined_message
-                                    },
-                                ),
-                            )
+                            if (offerSmsSettings) {
+                                // Restricted settings only apply to sideloaded installs; a Play install
+                                // never sees them, and the hint would read as advice to bypass them.
+                                val message = stringResource(R.string.default_sms_declined_message_tools)
+                                val restrictedHint =
+                                    if (isInstalledFromPlayStore()) null else stringResource(R.string.sms_settings_restricted_hint)
+                                Text(listOfNotNull(message, restrictedHint).joinToString("\n\n"))
+                            } else {
+                                Text(stringResource(R.string.default_sms_declined_message))
+                            }
                         },
                         dismissButton =
                             if (offerSmsSettings) {
@@ -1129,7 +1130,8 @@ class MainActivity : ComponentActivity() {
                         val settingsScope = rememberCoroutineScope()
                         SettingsScreen(
                             partnerSharing = partnerSharing,
-                            showPartnerSharing = partnerSharing || isPerfsentientInstalled(),
+                            showPartnerSharing =
+                                appContainer.features.scamSignalSharing && (partnerSharing || isPerfsentientInstalled()),
                             onPartnerSharingChanged = { enabled ->
                                 settingsScope.launch { appContainer.setScamSignalSharingUseCase(enabled) }
                             },
@@ -1878,6 +1880,7 @@ class MainActivity : ComponentActivity() {
 
     /** smsredirect://app/connect?partner=perfsentient: the consent dialog, not a screen. */
     private fun isPartnerConnect(intent: Intent?): Boolean {
+        if (!(application as SmsRedirectApplication).appContainer.features.scamSignalSharing) return false
         val uri = intent?.data ?: return false
         return uri.scheme == "smsredirect" &&
             uri.host == "app" &&

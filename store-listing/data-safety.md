@@ -32,6 +32,7 @@ developer or Firebase: notifications are local, and no analytics event or crash
 report carries a number, name, attachment or message text.
 
 **Sharing scam warnings with Perfsentient does not change these answers either.**
+(Not active yet: `AppFeatures.scamSignalSharing` is off and the provider is disabled.)
 It is off by default, turned on by the user, stays on the device (Perfsentient
 reads it through a signature-protected content provider and has no internet
 permission), and carries only the time and kind of a warning, never message

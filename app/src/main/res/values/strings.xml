@@ -14,7 +14,9 @@
 
     <string name="sms_permission_denied_title">Can\'t continue without SMS permission</string>
     <string name="sms_permission_denied_message">SMS Toolbox can\'t do this without SMS permission. Grant the permission to continue.</string>
-    <string name="sms_permission_blocked_message">SMS permission is still off and Android won\'t ask again, so SMS Toolbox can\'t receive or send SMS yet. In the app settings, open Permissions → SMS and choose Allow.\n\nIf SMS is greyed out, first tap the three-dot menu (top right) and select \"Allow restricted settings\".</string>
+    <string name="sms_permission_blocked_message">SMS permission is still off and Android won\'t ask again, so SMS Toolbox can\'t receive or send SMS yet. In the app settings, open Permissions → SMS and choose Allow.</string>
+    <!-- Only for installs that did not come from Google Play: Android restricts SMS for sideloaded apps, never for Play installs. -->
+    <string name="sms_permission_blocked_restricted_hint">If SMS is greyed out, first tap the three-dot menu (top right) and select \"Allow restricted settings\".</string>
 
     <string name="contacts_permission_rationale_title">Contacts permission needed</string>
     <string name="contacts_permission_rationale_message">SMS Toolbox needs access to your contacts so you can pick a sender or target directly from your contact list instead of typing a number.</string>

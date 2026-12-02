@@ -26,6 +26,12 @@ data class AppFeatures(
      * "Default SMS handler" use case must hold the role before asking for SMS permissions.
      */
     val smsPermissionsWithoutRole: Boolean,
+    /**
+     * Opt-in sharing of scam-warning metadata with Perfsentient (see `ScamSignalsContract`).
+     * Off in every build for now: no consent dialog, no Settings switch, nothing recorded, and the
+     * `ScamSignalsProvider` is disabled in the manifest. Turn both back on together.
+     */
+    val scamSignalSharing: Boolean = false,
 ) {
     /** Whether Redirect or Schedule exist, i.e. whether their settings are shown. */
     val sendsSms: Boolean get() = forwarding || scheduling

@@ -210,7 +210,8 @@ How the app satisfies the policy, so the form and the video can say so:
   (off by default, turned on by the user) passes only the time and kind of the
   on-device spam/fraud warnings to another app of the same developer on the same
   phone, for the same anti-fraud purpose; never message text, senders or links.
-  Mention it in the declaration's description of the spam protection. Firebase events never carry numbers,
+  Mention it in the declaration's description of the spam protection once it is turned
+  on (`AppFeatures.scamSignalSharing`, off for now). Firebase events never carry numbers,
   names or text (`domain/analytics/AnalyticsEvents.kt`).
 - **No library requests SMS permissions on its own.** The only SMS code is the
   app's own (`data/messaging/`, `DefaultSmsAppComponents.kt`); the MMS PDU codec

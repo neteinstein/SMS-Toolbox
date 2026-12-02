@@ -196,6 +196,9 @@ Both must pass before merging. Always run these locally before pushing.
   to the **internal** track for testers and refuses any other track: it asks for SMS permissions
   without the role, which the declared "Default SMS handler" use case does not allow on a
   released track. Never promote that release.
+- **The Perfsentient integration is disabled for now** (`AppFeatures.scamSignalSharing` false,
+  `ScamSignalsProvider` `android:enabled="false"`). Turn both on together, and update the SMS
+  declaration, `PrivacyPolicy.md` and `store-listing/data-safety.md` in the same change.
 - **The Perfsentient contract is shared and one-way.** `domain/partner/ScamSignalsContract.kt` is
   copied verbatim (only the package line differs) into Perfsentient; change both together and bump
   `CONTRACT_VERSION` for anything a reader must know. Only scam-warning metadata (time, `SpamSignal`

@@ -152,7 +152,7 @@ jobs:
           cat >> release_notes.md <<'NOTES'
 
           ---
-          **Installing:** download `SMS-Toolbox_v*.apk` below. This GitHub build has every feature (Backup & Restore, Redirect, Schedule). To update, install a newer APK from this page. First time installing an APK? Follow the [step-by-step guide](https://github.com/neteinstein/SMS-Redirect/blob/main/docs/install-apk.md).
+          **Installing:** download `SMS-Toolbox_v*.apk` below. This GitHub build has every feature (Backup & Restore, Redirect, Schedule). To update, install a newer APK from this page. First time installing an APK? Follow the [step-by-step guide](https://github.com/neteinstein/SMS-Toolbox/blob/main/INSTALL.md).
           The Google Play version has the same features. Both are the same app signed with the same key, so you can switch between them without losing data.
           NOTES
 

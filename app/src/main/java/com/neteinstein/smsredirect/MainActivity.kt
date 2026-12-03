@@ -1932,7 +1932,7 @@ class MainActivity : ComponentActivity() {
         private const val PREFS_NAME = "sms_redirect_prefs"
         private const val GOOGLE_APP_PASSWORDS_URL = "https://myaccount.google.com/apppasswords"
         private const val INSTALL_GUIDE_URL =
-            "https://github.com/neteinstein/SMS-Redirect/blob/main/docs/install-apk.md"
+            "https://github.com/neteinstein/SMS-Toolbox/blob/main/INSTALL.md"
         private const val KEY_SIDELOAD_DISMISSED = "sideload_warning_dismissed"
         private const val KEY_BATTERY_BANNER_ENABLED = "battery_banner_enabled"
         private const val KEY_DEFAULT_SMS_PROMPTED = "default_sms_app_prompted"

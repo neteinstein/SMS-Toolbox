@@ -38,8 +38,8 @@ store-listing/
 | Play Console field | File | Limit | Current length |
 |---|---|---|---|
 | App name | `text/<locale>/title.txt` | 30 chars | 26 (en-US) / 26 (pt-PT) |
-| Short description | `text/<locale>/short_description.txt` | 80 chars | 80 (en-US) / 79 (pt-PT) |
-| Full description | `text/<locale>/full_description.txt` | 4000 chars | 3051 (en-US) / 3505 (pt-PT) |
+| Short description | `text/<locale>/short_description.txt` | 80 chars | 78 (en-US) / 80 (pt-PT) |
+| Full description | `text/<locale>/full_description.txt` | 4000 chars | 3266 (en-US) / 3735 (pt-PT) |
 | What's new (this release) | `text/<locale>/release_notes.txt` | 500 chars | 427 (en-US) / 470 (pt-PT) |
 
 Paste each file's contents verbatim into the matching field for that locale.
@@ -168,9 +168,9 @@ that one is `video/sms-toolbox-demo.mp4` and has to show the permission flow.
 - **Contact email:** `play-store-neteinstein@googlegroups.com` (from
   [PrivacyPolicy.md](../PrivacyPolicy.md))
 - **Privacy Policy URL:**
-  `https://github.com/neteinstein/SMS-Redirect/blob/main/PrivacyPolicy.md`
+  `https://github.com/neteinstein/SMS-Toolbox/blob/main/PrivacyPolicy.md`
   (already documented in [PublishToStore.md](../PublishToStore.md))
-- **Website:** `https://github.com/neteinstein/SMS-Redirect`
+- **Website:** `https://github.com/neteinstein/SMS-Toolbox`
 
 ## ⚠️ Before this can go live: the SMS permissions declaration
 

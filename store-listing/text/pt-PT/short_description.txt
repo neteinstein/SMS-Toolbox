@@ -1,1 +1,1 @@
-App de mensagens SMS e MMS, com cópia no Gmail, restauro, automatizar, agendar.
+App de SMS e MMS: backup das SMS no Gmail, reencaminhar SMS e agendar mensagens.

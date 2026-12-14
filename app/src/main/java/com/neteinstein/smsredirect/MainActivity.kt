@@ -1131,7 +1131,7 @@ class MainActivity : ComponentActivity() {
                         SettingsScreen(
                             partnerSharing = partnerSharing,
                             showPartnerSharing =
-                                appContainer.features.scamSignalSharing && (partnerSharing || isPerfsentientInstalled()),
+                                appContainer.features.scamSignalSharing,
                             onPartnerSharingChanged = { enabled ->
                                 settingsScope.launch { appContainer.setScamSignalSharingUseCase(enabled) }
                             },
@@ -1887,18 +1887,6 @@ class MainActivity : ComponentActivity() {
             uri.path == ScamSignalsContract.CONNECT_PATH &&
             uri.getQueryParameter(ScamSignalsContract.PARTNER_PARAM) == ScamSignalsContract.PARTNER_PERFSENTIENT
     }
-
-    /** Whether Perfsentient is installed (declared in <queries>), so its Settings switch is worth showing. */
-    private fun isPerfsentientInstalled(): Boolean =
-        listOf(ScamSignalsContract.READER_PACKAGE, ScamSignalsContract.DEBUG_READER_PACKAGE).any { pkg ->
-            runCatching {
-                packageManager.getPackageInfo(
-                    pkg,
-                    android.content.pm.PackageManager.PackageInfoFlags
-                        .of(0),
-                )
-            }.isSuccess
-        }
 
     private fun resolveDeepLinkRoute(intent: Intent?): String? {
         val uri = intent?.data ?: return null

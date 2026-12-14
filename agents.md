@@ -194,9 +194,9 @@ Both must pass before merging. Always run these locally before pushing.
   `BuildConfig.FLAVOR`. `publish-play-store.yml` with `build: github` uploads the sideload build
   to the **internal** track for testers and refuses any other track; the public listing is the
   Play build. Never promote that release.
-- **The Perfsentient integration is disabled for now** (`AppFeatures.scamSignalSharing` false,
-  `ScamSignalsProvider` `android:enabled="false"`). Turn both on together, and update the SMS
-  declaration, `PrivacyPolicy.md` and `store-listing/data-safety.md` in the same change.
+- **The Perfsentient integration is enabled but opt-in** (`AppFeatures.scamSignalSharing` true,
+  `ScamSignalsProvider` `android:enabled="true"`, user switch off by default and always in Settings).
+  Change both flags together, and update the SMS declaration, `PrivacyPolicy.md` and `store-listing/data-safety.md` in the same change.
 - **The Perfsentient contract is shared and one-way.** `domain/partner/ScamSignalsContract.kt` is
   copied verbatim (only the package line differs) into Perfsentient; change both together and bump
   `CONTRACT_VERSION` for anything a reader must know. Only scam-warning metadata (time, `SpamSignal`

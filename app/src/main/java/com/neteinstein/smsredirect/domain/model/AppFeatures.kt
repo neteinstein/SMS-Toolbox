@@ -24,10 +24,12 @@ data class AppFeatures(
     val selfUpdate: Boolean,
     /**
      * Opt-in sharing of scam-warning metadata with Perfsentient (see `ScamSignalsContract`).
-     * Off in every build for now: no consent dialog, no Settings switch, nothing recorded, and the
-     * `ScamSignalsProvider` is disabled in the manifest. Turn both back on together.
+     * On in every build; the user still has to opt in (off by default), from Settings or the
+     * Perfsentient consent dialog. Turning it off here would hide the switch and the consent
+     * dialog and record nothing; the `ScamSignalsProvider` must then be disabled in the manifest
+     * too: change both together.
      */
-    val scamSignalSharing: Boolean = false,
+    val scamSignalSharing: Boolean = true,
 ) {
     /** Whether Redirect or Schedule exist, i.e. whether their settings are shown. */
     val sendsSms: Boolean get() = forwarding || scheduling

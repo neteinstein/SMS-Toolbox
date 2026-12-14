@@ -44,9 +44,9 @@ class AppFeaturesTest {
     }
 
     @Test
-    fun `Perfsentient sharing is off in every build`() {
-        assertFalse(AppFeatures.PLAY.scamSignalSharing)
-        assertFalse(AppFeatures.GITHUB.scamSignalSharing)
-        assertFalse(AppFeatures.ALL.scamSignalSharing)
+    fun `Perfsentient sharing is available in every build`() {
+        assertTrue(AppFeatures.PLAY.scamSignalSharing)
+        assertTrue(AppFeatures.GITHUB.scamSignalSharing)
+        assertTrue(AppFeatures.ALL.scamSignalSharing)
     }
 }

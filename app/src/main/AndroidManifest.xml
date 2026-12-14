@@ -196,10 +196,10 @@
         </provider>
 
         <!-- Read-only scam-warning metadata for Perfsentient (see ScamSignalsContract).
-             Disabled for now, together with AppFeatures.scamSignalSharing: turn both on together. -->
+             Sharing is opt-in (off by default). Keep enabled in step with AppFeatures.scamSignalSharing. -->
         <provider
             android:name=".ScamSignalsProvider"
-            android:enabled="false"
+            android:enabled="true"
             android:authorities="${applicationId}.scamsignals"
             android:exported="true"
             android:readPermission="${applicationId}.permission.READ_SCAM_SIGNALS"
